@@ -162,8 +162,8 @@ button{touch-action:manipulation}
 .rl-ctl{display:flex;gap:4px;align-items:center;flex-shrink:0}
 .rl-ctl button{min-width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:17px}
 .rl-ctl b{min-width:22px;text-align:center}
-.rl-ctl .pbtn{padding:0 10px;font-size:13px;font-weight:700;color:var(--blue);border-color:#9fb3cf}
-.rl-ctl .xbtn{color:var(--red)}
+.rl-ctl .pbtn{padding:0 8px;font-size:12px;line-height:1.15;font-weight:800;color:#9a3d00;background:#fff3e0;border:2px solid var(--orange)}
+.rl-ctl .xbtn{color:var(--red);padding:0 6px;font-size:12px;line-height:1.15;font-weight:800;background:#fdecec;border:2px solid #f0a59b}
 .rl-note{font-size:12px;margin-top:5px;color:#7a4f00;background:var(--yellow);border-radius:6px;padding:3px 6px;display:inline-block}
 .rl-need{color:var(--red);font-weight:700;font-size:12px;margin-top:4px}
 .rl-tag{font-size:11px;border-radius:6px;padding:1px 6px;background:#e7ecf4;color:var(--sub);margin-right:4px;font-weight:400}
@@ -871,7 +871,7 @@ function syncHit() {
 /* v2.8 レシート風の表示
  *  ・いちばん上：合計金額と点数を大きく
  *  ・その下：商品ごとに「商品名　小計」「@単価 × 数量　[−][＋][価格][✕]」
- *  ・価格変更と理由は「価格」ボタンで開く画面で入れる（明細に入力欄を置かない
+ *  ・価格変更と理由は「値段変更」ボタンで開く画面で入れる（明細に入力欄を置かない
  *    → 画面の書き直しで入力中の欄が消えて、キーボードが出なくなる不具合が起きない） */
 function renderCart() {
   syncHit();
@@ -890,9 +890,9 @@ function renderCart() {
     <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(rlTitle(c))}</span><b class="yen">${yen(ep * c.qty)}</b></div>
     <div class="rl2"><span class="sub">${esc(rlSub(c))}<br>@${yen(ep)} × ${c.qty}${c.noDisc ? '（割引対象外）' : (rate && ep !== c.price ? `（割引前 @${yen(c.price)}）` : '')}</span>
       <span class="rl-ctl"><button onclick="setQty('${c.key}',-1)" aria-label="1点減らす">−</button><b>${c.qty}</b><button onclick="setQty('${c.key}',1)" aria-label="1点増やす">＋</button>
-        <button class="pbtn" onclick="openPrice('${c.key}')">価格</button><button class="xbtn" onclick="delLine('${c.key}')" aria-label="削除">✕</button></span></div>
+        <button class="pbtn" onclick="openPrice('${c.key}')">✏️値段<br>変更</button><button class="xbtn" onclick="delLine('${c.key}')">取り<br>消し</button></span></div>
     ${changed || c.note ? `<div class="rl-note">${changed ? `予定${yen(c.plan)}→${yen(c.price)}　` : ''}${esc(c.note)}</div>` : ''}
-    ${needNote(c) ? '<div class="rl-need">← 価格を変えたので理由が必要です（「価格」を押して選ぶ）</div>' : ''}
+    ${needNote(c) ? '<div class="rl-need">← 価格を変えたので理由が必要です（「値段変更」を押して選ぶ）</div>' : ''}
   </div>`;
   }).join('');
   const plan = cart.reduce((a, c) => a + c.plan * c.qty, 0);
@@ -1030,7 +1030,7 @@ function checkout() {
   if (!pay) errs.push('支払方法（現金／エアペイ）を選んでください。');
   if (disc.rate && !discReasonText()) errs.push('割引の理由を選んでください（インスタのフォローなど）。');
   if (campaignOn && campaign() && campBase() < campaign().min) errs.push(`キャンペーンの条件（割引対象外の商品を除いて${yen(campaign().min)}以上）に届いていません。キャンペーンを外してください。`);
-  if (cart.some(needNote)) errs.push('価格を変えた商品は、「価格」を押して理由を選んでください（赤い字の行）。');
+  if (cart.some(needNote)) errs.push('価格を変えた商品は、「値段変更」を押して理由を選んでください（赤い字の行）。');
   if (!S.settings.user) errs.push('「設定」で担当者名を入れてください。');
   if (pay === '現金' && $('received').value && amountDue() > 0 && num($('received').value) < amountDue()) errs.push('お預かり金額が足りません。');
   if (errs.length) { $('checkoutErr').innerHTML = `<div class="err">${errs.map(esc).join('<br>')}</div>`; return; }
