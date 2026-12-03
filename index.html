@@ -163,7 +163,7 @@ button{touch-action:manipulation}
 .rl-ctl button{min-width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:17px}
 .rl-ctl b{min-width:22px;text-align:center}
 .rl-ctl .pbtn{padding:0 8px;font-size:12px;line-height:1.15;font-weight:800;color:#9a3d00;background:#fff3e0;border:2px solid var(--orange)}
-.rl-ctl .xbtn{color:var(--red)}
+.rl-ctl .xbtn{color:var(--red);padding:0 6px;font-size:12px;line-height:1.15;font-weight:800;background:#fdecec;border:2px solid #f0a59b}
 .rl-note{font-size:12px;margin-top:5px;color:#7a4f00;background:var(--yellow);border-radius:6px;padding:3px 6px;display:inline-block}
 .rl-need{color:var(--red);font-weight:700;font-size:12px;margin-top:4px}
 .rl-tag{font-size:11px;border-radius:6px;padding:1px 6px;background:#e7ecf4;color:var(--sub);margin-right:4px;font-weight:400}
@@ -890,7 +890,7 @@ function renderCart() {
     <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(rlTitle(c))}</span><b class="yen">${yen(ep * c.qty)}</b></div>
     <div class="rl2"><span class="sub">${esc(rlSub(c))}<br>@${yen(ep)} × ${c.qty}${c.noDisc ? '（割引対象外）' : (rate && ep !== c.price ? `（割引前 @${yen(c.price)}）` : '')}</span>
       <span class="rl-ctl"><button onclick="setQty('${c.key}',-1)" aria-label="1点減らす">−</button><b>${c.qty}</b><button onclick="setQty('${c.key}',1)" aria-label="1点増やす">＋</button>
-        <button class="pbtn" onclick="openPrice('${c.key}')">✏️値段<br>変更</button><button class="xbtn" onclick="delLine('${c.key}')" aria-label="削除">✕</button></span></div>
+        <button class="pbtn" onclick="openPrice('${c.key}')">✏️値段<br>変更</button><button class="xbtn" onclick="delLine('${c.key}')">取り<br>消し</button></span></div>
     ${changed || c.note ? `<div class="rl-note">${changed ? `予定${yen(c.plan)}→${yen(c.price)}　` : ''}${esc(c.note)}</div>` : ''}
     ${needNote(c) ? '<div class="rl-need">← 価格を変えたので理由が必要です（「値段変更」を押して選ぶ）</div>' : ''}
   </div>`;
