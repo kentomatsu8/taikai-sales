@@ -887,8 +887,8 @@ function renderCart() {
     const ep = effPrice(c);
     const changed = c.price !== c.plan;
     return `<div class="rl">
-    <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(c.name)}</span><b class="yen">${yen(ep * c.qty)}</b></div>
-    <div class="rl2"><span class="sub">${esc(c.code)}<br>@${yen(ep)} × ${c.qty}${c.noDisc ? '（割引対象外）' : (rate && ep !== c.price ? `（割引前 @${yen(c.price)}）` : '')}</span>
+    <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(rlTitle(c))}</span><b class="yen">${yen(ep * c.qty)}</b></div>
+    <div class="rl2"><span class="sub">${esc(rlSub(c))}<br>@${yen(ep)} × ${c.qty}${c.noDisc ? '（割引対象外）' : (rate && ep !== c.price ? `（割引前 @${yen(c.price)}）` : '')}</span>
       <span class="rl-ctl"><button onclick="setQty('${c.key}',-1)" aria-label="1点減らす">−</button><b>${c.qty}</b><button onclick="setQty('${c.key}',1)" aria-label="1点増やす">＋</button>
         <button class="pbtn" onclick="openPrice('${c.key}')">価格</button><button class="xbtn" onclick="delLine('${c.key}')" aria-label="削除">✕</button></span></div>
     ${changed || c.note ? `<div class="rl-note">${changed ? `予定${yen(c.plan)}→${yen(c.price)}　` : ''}${esc(c.note)}</div>` : ''}
@@ -913,6 +913,11 @@ function renderCart() {
   $('cartFoot').classList.remove('hide');
   renderPay(); renderChange(); updateCamCount();
 }
+/* 明細の見出し（12/3 kentoさん）：大きい字＝品番（例：BR9612AB）、小さい字＝商品名。
+   シートの商品名は「T-65000G-S　　ゲームシャツ」のように品番が先に入っているので、小さい字では品番を省く。
+   品番が無い商品（リスト外の手入力など）は、商品名を大きい字にする。 */
+const rlTitle = c => c.code || c.name;
+const rlSub = c => !c.code ? '' : (String(c.name).startsWith(c.code) ? String(c.name).slice(c.code.length).replace(/^[\s　]+/, '') : c.name) || '';
 const byKey = k => cart.find(c => c.key === k);
 function setQty(k, d) { const c = byKey(k); c.qty = Math.max(1, c.qty + d); renderCart(); }
 function delLine(k) { cart = cart.filter(c => c.key !== k); renderCart(); }
