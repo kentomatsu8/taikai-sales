@@ -704,7 +704,7 @@ let campaignOn = false;
 const DEFAULT_DISC_MENU = [
   { reason: 'インスタ（J・V）2アカウントフォロー', rate: 0.05 }
 ];
-let disc = { rate: 0, reason: '', other: '' };
+let disc = { rate: 0, reason: '', other: '', custom: false };   // custom＝スタッフが自由に入れた割引率（12/3〜）
 let discOpen = false;   // その場の割引の欄を開いているか（v2.8：ふだんは閉じて会計をすっきり見せる）
 /* 追加購入の合算（v2.8 SJ東京の意見）：
  *   さっき買ったお客様が追加で買うとき、前の会計と合わせてキャンペーン条件（例：1万円以上）を判定する。
@@ -726,7 +726,8 @@ function discRates() {   // 割引率のボタン（重複なし・小さい順�
 }
 function discReasonText() { return disc.reason === '__other' ? disc.other.trim() : disc.reason; }
 function setDiscRate(r) {
-  disc.rate = disc.rate === r ? 0 : r;   // 同じボタンをもう一度押すと解除
+  disc.rate = disc.rate === r && !disc.custom ? 0 : r;   // 同じボタンをもう一度押すと解除
+  disc.custom = false;
   disc.reason = ''; disc.other = ''; $('discOther').value = '';
   renderCart();
 }
@@ -739,17 +740,52 @@ function setDiscReason(i) {
 function setDiscOther(v) { disc.other = v; disc.reason = v.trim() ? '__other' : ''; renderDisc(); }
 function toggleDiscOpen() { discOpen = !discOpen; renderDisc(); }
 // 割引率に合う理由だけ出す（割引率が空欄の理由はどの率でも出す）
-function reasonsFor(rate) { return [...new Set(discMenu().filter(x => x.reason && (!(x.rate > 0) || Math.abs(x.rate - rate) < 1e-9)).map(x => x.reason))]; }
+function reasonsFor(rate) {
+  // 自由に入れた割引率のときは、割引メニューの理由を全部出す（どの理由でも選べる）
+  if (disc.custom) return [...new Set(discMenu().filter(x => x.reason).map(x => x.reason))];
+  return [...new Set(discMenu().filter(x => x.reason && (!(x.rate > 0) || Math.abs(x.rate - rate) < 1e-9)).map(x => x.reason))];
+}
+/* 割引率を自由に入れる（12/3 kentoさん：出店者がその場で率を決められるように）
+   数字ボタンの画面で 1〜50% を入れる。理由は今までどおり必須（販売履歴の集計で使うため）。 */
+let rs = null;
+function openRate() {
+  rs = { val: disc.custom ? String(Math.round(disc.rate * 100)) : '', };
+  $('sheet').innerHTML = `
+    <div class="shHead"><div><b>割引率を入れる</b><div class="sub">この会計の商品にかける割引（1〜50%）</div></div>
+      <button class="btn small" onclick="closeSheet()">✕ 閉じる</button></div>
+    <div class="psVal" id="rsVal"></div>
+    <div class="keypad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', 'C', '0', '⌫'].map(x => `<button type="button" onclick="rsKey('${x}')">${x}</button>`).join('')}</div>
+    <div id="rsErr"></div>
+    <button class="btn primary big" style="margin-top:10px" onclick="rsOk()">この割引率にする</button>`;
+  $('sheetBg').classList.remove('hide'); $('sheet').classList.remove('hide');
+  rsRender();
+}
+function rsKey(x) {
+  if (!rs) return;
+  if (x === 'C') rs.val = ''; else if (x === '⌫') rs.val = rs.val.slice(0, -1);
+  else if (rs.val.length < 2) rs.val = (rs.val === '0' ? '' : rs.val) + x;
+  rsRender();
+}
+function rsRender() { $('rsVal').textContent = (rs.val || '0') + '%OFF'; $('rsErr').innerHTML = ''; }
+function rsOk() {
+  const v = parseInt(rs.val || '0', 10);
+  if (!(v >= 1 && v <= 50)) { $('rsErr').innerHTML = '<div class="err">1〜50の数字を入れてください。</div>'; return; }
+  const r = v / 100, preset = discRates().find(x => Math.abs(x - r) < 1e-9);
+  disc.rate = preset || r; disc.custom = !preset;   // メニューにある率（例：5%）ならそのボタンと同じ扱い
+  disc.reason = ''; disc.other = ''; $('discOther').value = '';
+  closeSheet(); renderCart();
+}
 function renderDisc() {
   const rates = discRates();
-  $('discBox').classList.toggle('hide', !rates.length);
+  $('discBox').classList.remove('hide');   // 率の自由入力があるので、メニューが空でも出す
   const open = discOpen || !!disc.rate;   // 割引を選んでいるときは開いたまま
   $('discToggle').textContent = disc.rate
     ? `🎟 その場の割引 ${pctText(disc.rate)}OFF${discReasonText() ? '（' + discReasonText() + '）' : '（理由を選んでください）'}`
     : `🎟 その場の割引（インスタフォローなど） ${open ? '▲ 閉じる' : '▼ 使うときだけ開く'}`;
   $('discPanel').classList.toggle('hide', !open);
   $('discRates').innerHTML = `<button class="${disc.rate ? '' : 'on'}" onclick="setDiscRate(0)">なし</button>` +
-    rates.map(r => `<button class="${disc.rate === r ? 'on' : ''}" onclick="setDiscRate(${r})">${pctText(r)}OFF</button>`).join('');
+    rates.map(r => `<button class="${disc.rate === r && !disc.custom ? 'on' : ''}" onclick="setDiscRate(${r})">${pctText(r)}OFF</button>`).join('') +
+    `<button class="${disc.custom ? 'on' : ''}" onclick="openRate()">${disc.custom ? '✏️ ' + pctText(disc.rate) + 'OFF' : '✏️ 率を入れる'}</button>`;
   $('discReasonBox').classList.toggle('hide', !disc.rate);
   if (disc.rate) {
     $('discReasons').innerHTML = reasonsFor(disc.rate).map((t, i) => `<button class="chip${disc.reason === t ? ' on' : ''}" onclick="setDiscReason(${i})">${esc(t)}</button>`).join('');
@@ -922,7 +958,7 @@ const byKey = k => cart.find(c => c.key === k);
 function setQty(k, d) { const c = byKey(k); c.qty = Math.max(1, c.qty + d); renderCart(); }
 function delLine(k) { cart = cart.filter(c => c.key !== k); renderCart(); }
 function clearCart() {
-  cart = []; pay = ''; campaignOn = false; disc = { rate: 0, reason: '', other: '' }; discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
+  cart = []; pay = ''; campaignOn = false; disc = { rate: 0, reason: '', other: '', custom: false }; discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
   $('discOther').value = ''; $('received').value = ''; $('hitBox').innerHTML = ''; $('checkoutErr').innerHTML = ''; renderCart(); focusScan();
 }
 
@@ -1320,11 +1356,12 @@ function startRedo(sid) {
   const ct = ls.map(l => String(l.campaign || '')).join('＋');
   campaignOn = ct.includes('キャンペーン') && !!campaign();
   const m = ct.match(/割引(\d+)%OFF（(.+?)）/);
-  disc = { rate: 0, reason: '', other: '' }; $('discOther').value = '';
+  disc = { rate: 0, reason: '', other: '', custom: false }; $('discOther').value = '';
   if (m) {
     const r = parseInt(m[1], 10) / 100;
-    if (discRates().some(x => Math.abs(x - r) < 1e-9)) {
-      disc.rate = discRates().find(x => Math.abs(x - r) < 1e-9);
+    if (r > 0 && r <= 0.5) {
+      const preset = discRates().find(x => Math.abs(x - r) < 1e-9);
+      disc.rate = preset || r; disc.custom = !preset;
       if (reasonsFor(disc.rate).includes(m[2])) disc.reason = m[2]; else { disc.reason = '__other'; disc.other = m[2]; $('discOther').value = m[2]; }
     }
   }
