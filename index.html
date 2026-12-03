@@ -139,6 +139,75 @@ body.camOn{overflow:hidden}
 .fcam .fbox{position:absolute;left:5%;width:90%;top:50%;transform:translateY(-50%);border:3px solid #fff;border-radius:8px;
   box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
 .fcam .fbox::after{content:'';position:absolute;left:4%;right:4%;top:50%;border-top:2px solid rgba(255,70,70,.85)}
+/* 読み取れた／ダメだったで枠の色を変える（v2.8） */
+.fcam .fbox.ok{border-color:#22c55e;border-width:5px}
+.fcam .fbox.ng{border-color:#ef4444;border-width:5px}
+
+/* ============ v2.8 共通：ボタンの連打でズームしないように ============ */
+button{touch-action:manipulation}
+
+/* ============ v2.8 レシート風の会計 ============ */
+.rcpt-head{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px}
+.rh-row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.rh-qty{font-weight:700}
+.rh-qty b{font-size:30px;margin-right:2px}
+.rh-total{font-size:42px;font-weight:800;line-height:1.1;margin-top:2px;text-align:right}
+.rh-sub{font-size:12px;opacity:.85;margin-top:2px;text-align:right}
+.rcpt{margin-top:6px}
+.rl{border-bottom:1px dashed var(--line);padding:9px 0}
+.rl1{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.rl-nm{font-weight:700;flex:1;min-width:0;word-break:break-all}
+.rl1 b{font-size:18px;white-space:nowrap}
+.rl2{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:4px}
+.rl-ctl{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.rl-ctl button{min-width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:17px}
+.rl-ctl b{min-width:22px;text-align:center}
+.rl-ctl .pbtn{padding:0 10px;font-size:13px;font-weight:700;color:var(--blue);border-color:#9fb3cf}
+.rl-ctl .xbtn{color:var(--red)}
+.rl-note{font-size:12px;margin-top:5px;color:#7a4f00;background:var(--yellow);border-radius:6px;padding:3px 6px;display:inline-block}
+.rl-need{color:var(--red);font-weight:700;font-size:12px;margin-top:4px}
+.rl-tag{font-size:11px;border-radius:6px;padding:1px 6px;background:#e7ecf4;color:var(--sub);margin-right:4px;font-weight:400}
+.sec{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.secBtn{width:100%;text-align:left;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700}
+.joinOn,.redoInfo{background:#eaf7ef;border:1px solid #9fd8b4;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px}
+.redoInfo{background:#fff6e6;border-color:#f5c27a;margin-top:8px}
+.joinItem{width:100%;text-align:left;margin-top:6px;background:#fff;border:1px solid var(--line)}
+
+/* ============ v2.8 価格変更の画面（アプリ内の数字ボタン） ============ */
+.sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:16px 16px 0 0;
+  padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);max-height:94vh;overflow:auto;max-width:640px;margin:0 auto}
+.shHead{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.psVal{font-size:40px;font-weight:800;text-align:right;border:2px solid var(--blue);border-radius:12px;padding:4px 12px;margin-top:8px;background:#f3f7ff}
+.psDiff{text-align:right;min-height:18px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.keypad button{height:52px;font-size:24px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#f7f9fc;color:var(--text)}
+.keypad button:active{background:#dde6f3}
+.psNote{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.psOnly{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.psOnly input{width:22px;height:22px}
+
+/* ============ v2.8 カメラ：大きな点数と「追加しました」表示 ============ */
+#camWrap.camFull #readerBox{position:relative}
+.camCnt{display:flex;align-items:baseline;justify-content:center;gap:2px;background:#fff;color:var(--navy);border-radius:12px;padding:0 12px;min-width:92px;font-weight:700}
+.camCnt b{font-size:38px;line-height:1.15}
+.camCnt.bump{animation:bump .6s ease-out}
+@keyframes bump{0%{transform:scale(1);background:#22c55e;color:#fff}35%{transform:scale(1.25);background:#22c55e;color:#fff}100%{transform:scale(1)}}
+.camAmt{flex:1;color:#fff;font-weight:800;font-size:22px;min-width:0;line-height:1.2}
+.camAmt small{display:block;font-size:12px;font-weight:400;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camFlash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;border-radius:16px;padding:14px;text-align:center;color:#fff;
+  opacity:0;pointer-events:none;z-index:5;line-height:1.3}
+.camFlash.ok{background:rgba(22,163,74,.95)}
+.camFlash.ng{background:rgba(220,38,38,.95)}
+.camFlash .t{font-size:30px;font-weight:800}
+.camFlash .n{font-size:16px;margin-top:4px;word-break:break-all}
+.camFlash .p{font-size:30px;font-weight:800;margin-top:2px}
+.camFlash.show{animation:flash 1.3s ease-out forwards}
+@keyframes flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}16%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
+
+/* ============ v2.8 履歴の検索 ============ */
+.lineitem.hl{background:#fff3b0;border-radius:6px;padding:2px 4px}
+.saleBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 </style>
 </head>
 <body>
@@ -190,73 +259,71 @@ body.camOn{overflow:hidden}
     <div class="row" style="margin-top:8px">
       <button class="btn grow" type="button" onclick="toggleCamera()" id="camBtn">📷 カメラで読み取る</button>
     </div>
-    <!-- カメラ画面：開くと全画面になり、シャッターは画面の下（親指で押せる位置）に固定 -->
-    <div id="camWrap">
-      <div id="camTop" class="hide">
-        <div id="camCount" class="camCount">今回の会計 0点</div>
-        <button class="btn camClose" type="button" onclick="stopCamera()">✕ 閉じて会計へ</button>
-      </div>
-      <!-- 映像は readerBox の中で上下中央に置き、はみ出した分は上下を少し切る（読み取り枠は中央なので影響なし） -->
-      <div id="readerBox"><div id="reader" class="hide"></div></div>
-      <!-- シャッター式：カメラは映したまま、ボタンを押したときだけ1点追加する -->
-      <div id="camPanel" class="hide">
-        <div id="camSeen" class="camSeen">バーコードを枠の中に入れてください</div>
-        <button class="btn primary shutter" type="button" id="shutterBtn" onclick="shutter()">📸 この商品を1点追加</button>
-      </div>
-    </div>
   </div>
 
   <!-- 読み取った商品（販売予定価格を大きく表示） -->
   <div id="hitBox"></div>
 
-  <!-- カート -->
+  <!-- カート（v2.8 レシート風：いちばん上に合計と点数、その下に商品ごとの明細） -->
   <div class="card" id="cartCard">
-    <h2>今回の会計 <span class="sub" id="cartCount"></span></h2>
-    <div id="cart"><div class="sub">商品を読み取るとここに並びます。</div></div>
+    <div class="rcpt-head">
+      <div class="rh-row"><span>今回の会計</span><span class="rh-qty"><b id="sQty">0</b>点</span></div>
+      <div class="rh-total yen" id="sTotal">¥0</div>
+      <div class="rh-sub" id="sSub"></div>
+    </div>
+    <div id="redoBox"></div>
+    <div id="cart" class="rcpt"><div class="sub" style="padding:8px 0">商品を読み取るとここに並びます。</div></div>
     <div id="cartFoot" class="hide">
-      <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-      <div class="sum"><span>予定価格の合計</span><span id="sPlan" class="yen"></span></div>
-      <div class="sum"><span>値引（商品ごと）</span><span id="sDisc" class="yen"></span></div>
-      <!-- キャンペーン割引（例：1万円以上で10%OFF）。イベントシートで設定した大会だけ表示 -->
-      <div id="campBox" class="hide" style="margin:8px 0">
-        <button id="campBtn" class="btn big" onclick="toggleCampaign()"></button>
-        <div class="sub" id="campNote" style="margin-top:4px"></div>
-        <div class="sum" id="campRow"><span id="campLabel"></span><span id="campDisc" class="yen"></span></div>
-      </div>
-      <!-- その場の割引（例：インスタ1つフォローで5%OFF）。選択肢は「割引メニュー」シート（未設定なら標準の選択肢） -->
-      <div id="discBox" style="margin:8px 0">
-        <div style="font-weight:700">🎟 その場の割引</div>
-        <div class="discRates" id="discRates"></div>
-        <div id="discReasonBox" class="hide">
-          <div class="sub" style="margin-top:6px">割引の理由を選んでください <b style="color:var(--red)" id="discNeed">← 必須</b></div>
-          <div class="chips" id="discReasons"></div>
-          <input id="discOther" placeholder="その他の理由（自由に書く）" oninput="setDiscOther(this.value)" style="margin-top:6px">
+      <!-- 割引（キャンペーン・その場の割引）はここにまとめる -->
+      <div class="sec" id="discSec">
+        <!-- キャンペーン割引（例：1万円以上で5%OFF）。イベントシートで設定した大会だけ表示 -->
+        <div id="campBox" class="hide">
+          <button id="campBtn" class="btn big" onclick="toggleCampaign()"></button>
+          <div class="sub" id="campNote" style="margin-top:4px"></div>
+          <!-- 追加購入：さっきの会計と合わせてキャンペーン条件を判定する -->
+          <div id="joinBox" style="margin-top:6px"></div>
+          <div class="sum" id="campRow"><span id="campLabel"></span><span id="campDisc" class="yen"></span></div>
         </div>
-        <div class="sum hide" id="discRow"><span id="discLabel"></span><span id="discAmt" class="yen"></span></div>
-      </div>
-      <div class="sum total"><span>お会計</span><span id="sTotal" class="yen"></span></div>
-
-      <div class="pay">
-        <button id="payCash" onclick="setPay('現金')">💴 現金</button>
-        <button id="payAir" onclick="setPay('エアペイ')">💳 エアペイ</button>
-      </div>
-      <div class="sub" style="margin-top:-4px">エアペイ＝カード・PayPay・交通系など</div>
-
-      <div id="cashBox" class="hide">
-        <label class="field"><span>お預かり金額</span>
-          <input id="received" inputmode="numeric" oninput="renderChange()" placeholder="例：10000"></label>
-        <div class="quick">
-          <button class="btn small" onclick="setReceived('just')">ちょうど</button>
-          <button class="btn small" onclick="setReceived(1000)">¥1,000</button>
-          <button class="btn small" onclick="setReceived(5000)">¥5,000</button>
-          <button class="btn small" onclick="setReceived(10000)">¥10,000</button>
+        <!-- その場の割引（例：インスタフォローで5%OFF）。ふだんは閉じておき、使うときだけ開く -->
+        <div id="discBox" style="margin-top:8px">
+          <button class="secBtn" id="discToggle" onclick="toggleDiscOpen()"></button>
+          <div id="discPanel" class="hide">
+            <div class="discRates" id="discRates"></div>
+            <div id="discReasonBox" class="hide">
+              <div class="sub" style="margin-top:6px">割引の理由を選んでください <b style="color:var(--red)" id="discNeed">← 必須</b></div>
+              <div class="chips" id="discReasons"></div>
+              <input id="discOther" placeholder="その他の理由（自由に書く）" oninput="setDiscOther(this.value)" style="margin-top:6px;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px">
+            </div>
+          </div>
+          <div class="sum hide" id="discRow"><span id="discLabel"></span><span id="discAmt" class="yen"></span></div>
         </div>
-        <div style="margin-top:8px">おつり：<span id="change" class="change yen">—</span></div>
       </div>
 
-      <div id="checkoutErr"></div>
-      <button class="btn primary big" style="margin-top:12px" onclick="checkout()">会計を確定する</button>
-      <button class="btn big" style="margin-top:8px" onclick="clearCart()">会計をやめる（カートを空にする）</button>
+      <div class="sec">
+        <div class="sum total"><span>お会計</span><span id="sTotal2" class="yen"></span></div>
+        <div class="pay">
+          <button id="payCash" onclick="setPay('現金')">💴 現金</button>
+          <button id="payAir" onclick="setPay('エアペイ')">💳 エアペイ</button>
+        </div>
+        <div class="sub" style="margin-top:-4px">エアペイ＝カード・PayPay・交通系など</div>
+        <div id="redoGuide"></div>
+
+        <div id="cashBox" class="hide">
+          <label class="field"><span id="receivedLabel">お預かり金額</span>
+            <input id="received" inputmode="numeric" oninput="renderChange()" placeholder="例：10000"></label>
+          <div class="quick">
+            <button class="btn small" onclick="setReceived('just')">ちょうど</button>
+            <button class="btn small" onclick="setReceived(1000)">¥1,000</button>
+            <button class="btn small" onclick="setReceived(5000)">¥5,000</button>
+            <button class="btn small" onclick="setReceived(10000)">¥10,000</button>
+          </div>
+          <div style="margin-top:8px">おつり：<span id="change" class="change yen">—</span></div>
+        </div>
+
+        <div id="checkoutErr"></div>
+        <button class="btn primary big" style="margin-top:12px" onclick="checkout()">会計を確定する</button>
+        <button class="btn big" style="margin-top:8px" onclick="clearCart()">会計をやめる（カートを空にする）</button>
+      </div>
     </div>
   </div>
 </section>
@@ -265,7 +332,13 @@ body.camOn{overflow:hidden}
 <section id="tab-history" class="hide">
   <div class="card">
     <h2>販売履歴（この端末）</h2>
-    <div class="sub">間違えたときは、明細の「取消」を押します（シートの行は消えず「取消」になります）。</div>
+    <div class="sub">間違えたときは、明細の「取消」を押します（シートの行は消えず「取消」になります）。追加購入で前の会計と合わせて打ち直すときは「やり直し」を押します。</div>
+    <!-- v2.8：バーコード（手入力・カメラ）で、その商品が入った会計を探す -->
+    <form class="scan" style="margin-top:10px" onsubmit="event.preventDefault();renderHistory();document.activeElement.blur();">
+      <input id="histQ" inputmode="numeric" autocomplete="off" placeholder="バーコードで会計を探す" oninput="renderHistory()">
+      <button class="btn primary" type="button" onclick="openCamera('history')">📷</button>
+    </form>
+    <div id="histHit" style="margin-top:6px"></div>
     <div id="histList" style="margin-top:8px"></div>
   </div>
 </section>
@@ -352,6 +425,16 @@ body.camOn{overflow:hidden}
   </div>
 
   <div class="card">
+    <h2>🔊 読み取り音</h2>
+    <div class="pay" style="margin-top:0">
+      <button id="sndOn" onclick="setSound(true)">音あり</button>
+      <button id="sndOff" onclick="setSound(false)">音なし</button>
+    </div>
+    <button class="btn small" onclick="unlockAudio();beep('ok')">♪ 音を試す</button>
+    <div class="sub" style="margin-top:6px">カメラで商品を追加できたら「ピッ」、読めない・この大会の商品にないときは「ブブー」と鳴ります。iPhoneはマナーモード（本体横のスイッチ）だと鳴らないことがあります。音が出なくても画面に大きく「追加しました」と出ます。</div>
+  </div>
+
+  <div class="card">
     <h2>接続モード</h2>
     <div class="pay" style="margin-top:0">
       <button id="mAuto" onclick="setMode('auto')">自動（オンライン優先）</button>
@@ -388,9 +471,31 @@ body.camOn{overflow:hidden}
     <button class="btn danger big" style="margin-top:8px" onclick="resetAll()">この端末のデータを全部消す</button>
     <div class="sub" style="margin-top:6px">未送信が残っているときは消せません。</div>
   </div>
-  <div class="sub" style="text-align:center">大会販売システム v2.7</div>
+  <div class="sub" style="text-align:center">大会販売システム v2.8</div>
 </section>
 </div>
+
+<!-- カメラ画面：開くと全画面になり、シャッターは画面の下（親指で押せる位置）に固定
+     v2.8：販売タブ・履歴タブ（検索）の両方から使うので、タブの外に置いている -->
+<div id="camWrap">
+  <div id="camTop" class="hide">
+    <!-- 左上：今回の会計の点数を大きく（追加するたびに緑に光る） -->
+    <div id="camCnt" class="camCnt"><b id="ccQty">0</b><span>点</span></div>
+    <div id="camAmt" class="camAmt">¥0<small>今回の会計</small></div>
+    <button class="btn camClose" type="button" id="camCloseBtn" onclick="stopCamera()">✕ 閉じて会計へ</button>
+  </div>
+  <!-- 映像は readerBox の中で上下中央に置き、はみ出した分は上下を少し切る（読み取り枠は中央なので影響なし） -->
+  <div id="readerBox"><div id="reader" class="hide"></div><div id="camFlash" class="camFlash"></div></div>
+  <!-- シャッター式：カメラは映したまま、ボタンを押したときだけ1点追加する -->
+  <div id="camPanel" class="hide">
+    <div id="camSeen" class="camSeen">バーコードを枠の中に入れてください</div>
+    <button class="btn primary shutter" type="button" id="shutterBtn" onclick="shutter()">📸 この商品を1点追加</button>
+  </div>
+</div>
+
+<!-- 価格変更の画面（下から出てくる）。数字はアプリ内のボタンで入れるので、スマホのキーボードが出なくても入力できる -->
+<div id="sheetBg" class="sheetBg hide" onclick="closeSheet()"></div>
+<div id="sheet" class="sheet hide"></div>
 
 <nav>
   <button id="nav-sale" class="on" onclick="showTab('sale')"><b>🛒</b>販売</button>
@@ -536,7 +641,7 @@ function onScan(code) {
 }
 function addToCart(p) {
   // 同じ商品・同じ価格・備考なしの行があれば数量を+1、なければ新しい行
-  const same = cart.find(c => c.barcode === p.barcode && c.price === p.plan && !c.note && c.plan === p.plan);
+  const same = cart.find(c => c.barcode === p.barcode && c.price === p.plan && !c.note && c.plan === p.plan && !c.from);
   if (same) same.qty += 1;
   else cart.push({ key: uid(), barcode: p.barcode, code: p.code || '', name: p.name, plan: p.plan, price: p.plan, qty: 1, note: p.note || '', noDisc: !!p.noDisc });
   renderCart();
@@ -579,6 +684,7 @@ function addManual(bc) {
 function focusScan() { setTimeout(() => { if ($('tab-sale').classList.contains('hide')) return; (S.settings.user || !S.settings.url ? $('scanInput') : $('firstName')).focus(); }, 50); }
 
 /* ---------- カートの表示と編集 ---------- */
+// 価格を変えたときの理由ボタン（価格変更の画面に出す）
 const NOTE_CHIPS = [
   { t: '汚れ・傷のため値下げ' },
   { t: '提供（0円）', zero: true },
@@ -599,6 +705,18 @@ const DEFAULT_DISC_MENU = [
   { reason: 'インスタ（J・V）2アカウントフォロー', rate: 0.05 }
 ];
 let disc = { rate: 0, reason: '', other: '' };
+let discOpen = false;   // その場の割引の欄を開いているか（v2.8：ふだんは閉じて会計をすっきり見せる）
+/* 追加購入の合算（v2.8 SJ東京の意見）：
+ *   さっき買ったお客様が追加で買うとき、前の会計と合わせてキャンペーン条件（例：1万円以上）を判定する。
+ *   割引がかかるのは「今回の商品」だけ（前の会計はそのまま。お金の返金・打ち直しは不要）。
+ *   前の商品も含めて全部割引したいときは、履歴の「やり直し」を使う。 */
+let link = null;        // 合算する前の会計 { saleId, at, base }
+let joinOpen = false;   // 前の会計の一覧を開いているか
+/* やり直し（v2.8）：履歴の会計をカートに戻し、追加の商品と一緒に打ち直す。
+ *   前の会計は「会計を確定する」を押したときに取消す（途中でやめたら前の会計はそのまま残る＝安全）。 */
+let redo = null;        // { saleId, paid, pay, at }
+let lastAddedName = ''; // カメラの上に出す「最後に追加した商品」
+
 function discMenu() {
   const m = S.master && Array.isArray(S.master.discounts) && S.master.discounts.length ? S.master.discounts : DEFAULT_DISC_MENU;
   return m.filter(x => x && (x.rate > 0 || x.reason));
@@ -619,11 +737,17 @@ function setDiscReason(i) {
   renderCart();
 }
 function setDiscOther(v) { disc.other = v; disc.reason = v.trim() ? '__other' : ''; renderDisc(); }
+function toggleDiscOpen() { discOpen = !discOpen; renderDisc(); }
 // 割引率に合う理由だけ出す（割引率が空欄の理由はどの率でも出す）
 function reasonsFor(rate) { return [...new Set(discMenu().filter(x => x.reason && (!(x.rate > 0) || Math.abs(x.rate - rate) < 1e-9)).map(x => x.reason))]; }
 function renderDisc() {
   const rates = discRates();
   $('discBox').classList.toggle('hide', !rates.length);
+  const open = discOpen || !!disc.rate;   // 割引を選んでいるときは開いたまま
+  $('discToggle').textContent = disc.rate
+    ? `🎟 その場の割引 ${pctText(disc.rate)}OFF${discReasonText() ? '（' + discReasonText() + '）' : '（理由を選んでください）'}`
+    : `🎟 その場の割引（インスタフォローなど） ${open ? '▲ 閉じる' : '▼ 使うときだけ開く'}`;
+  $('discPanel').classList.toggle('hide', !open);
   $('discRates').innerHTML = `<button class="${disc.rate ? '' : 'on'}" onclick="setDiscRate(0)">なし</button>` +
     rates.map(r => `<button class="${disc.rate === r ? 'on' : ''}" onclick="setDiscRate(${r})">${pctText(r)}OFF</button>`).join('');
   $('discReasonBox').classList.toggle('hide', !disc.rate);
@@ -635,7 +759,7 @@ function renderDisc() {
   const cp = campaignOn ? campaign() : null;
   $('discRow').classList.toggle('hide', !disc.rate);
   $('discLabel').textContent = !disc.rate ? '' : (cp ? `割引合計 ${pctText(activeRate())}OFF（キャンペーン${pctText(cp.rate)}＋割引${pctText(disc.rate)}）` :
-    `割引 ${pctText(disc.rate)}OFF${discReasonText() ? '（' + discReasonText() + '）' : ''}`);
+    `割引 ${pctText(disc.rate)}OFF`);
   $('discAmt').textContent = '−' + yen(base - cartTotal());
 }
 // いま会計にかかっている割引率（キャンペーン＋その場の割引の合計。例：5%＋5%＝10%）
@@ -645,6 +769,8 @@ function activeRate() {
 }
 // キャンペーン条件（○円以上）を見るときの合計：割引対象外の商品は入れない
 function eligibleBase() { return cart.filter(c => !c.noDisc).reduce((a, c) => a + c.price * c.qty, 0); }
+// 条件の判定に使う合計（v2.8：前の会計と合算しているときは、前の会計の分も足す）
+function campBase() { return eligibleBase() + (link && !redo ? link.base : 0); }
 function campaign() {
   const ev = curEvent();
   if (!ev) return null;
@@ -668,16 +794,71 @@ function renderCampaign(baseTotal) {
   const cond = cp.min ? yen(cp.min) + '以上で' : '';
   $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${pctText(cp.rate)}OFF 適用中（押すと解除）` : `🎁 キャンペーン ${pctText(cp.rate)}OFF を適用する`;
   $('campBtn').className = 'btn big' + (campaignOn ? ' primary' : '');
-  const ex = cart.some(c => c.noDisc) ? '・割引対象外の商品を除く合計 ' + yen(baseTotal) : '';
-  $('campNote').innerHTML = `${cond}${pctText(cp.rate)}OFF（対象商品の単価に割引${ex}）` + (ok ? ' <b style="color:var(--green)">← この会計は対象です</b>' : ` <b style="color:var(--red)">あと${yen(cp.min - baseTotal)}で対象</b>`);
+  const ex = cart.some(c => c.noDisc) ? '・割引対象外の商品を除く' : '';
+  const sumText = link && !redo ? `前の会計${yen(link.base)}＋今回${yen(eligibleBase())}＝${yen(baseTotal)}` : `合計${yen(baseTotal)}`;
+  $('campNote').innerHTML = `${cond}${pctText(cp.rate)}OFF（${sumText}${ex}）` + (ok ? ' <b style="color:var(--green)">← この会計は対象です</b>' : ` <b style="color:var(--red)">あと${yen(cp.min - baseTotal)}で対象</b>`);
+  // 追加購入の合算：条件に届いていないとき（または合算中）だけ出す。やり直し中は前の商品がカートに入っているので不要
+  const jb = $('joinBox');
+  if (redo || (!link && ok)) jb.innerHTML = '';
+  else if (link) jb.innerHTML = `<div class="joinOn">🔗 ${esc(link.at.slice(11, 16))}の会計（対象${yen(link.base)}）と合算中。割引は今回の商品にかかります。
+      <button class="btn small" onclick="unJoin()">合算を外す</button></div>`;
+  else {
+    const list = joinOpen ? recentSales() : [];
+    jb.innerHTML = `<button class="secBtn" onclick="joinOpen=!joinOpen;renderCart()">🔗 追加購入のお客様？ さっきの会計と合算して判定 ${joinOpen ? '▲' : '▼'}</button>` +
+      (!joinOpen ? '' : list.length ? '<div class="sub" style="margin-top:6px">合算する会計を選んでください（この端末の最近の会計）</div>' + list.map(g => {
+        const tot = g.reduce((a, l) => a + l.price * l.qty, 0);
+        const names = g.map(l => l.name + (l.qty > 1 ? '×' + l.qty : '')).join('、');
+        return `<button class="btn joinItem" onclick="pickJoin('${g[0].saleId}')"><b>${esc(g[0].soldAt.slice(11, 16))}　${yen(tot)}</b>　<span class="tag ${g[0].pay === '現金' ? 't-cash' : 't-air'}">${esc(g[0].pay)}</span>
+          <div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div></button>`;
+      }).join('') : '<div class="sub" style="margin-top:6px">この端末の会計がまだありません（ほかのスマホで会計した場合は、そのスマホで操作してください）。</div>');
+  }
   const after = cart.filter(c => !c.noDisc).reduce((a, c) => a + effPrice(c) * c.qty, 0);
   $('campRow').classList.toggle('hide', !campaignOn || !!disc.rate);   // 両方のときは下の「割引合計」にまとめて表示
   $('campLabel').textContent = `キャンペーン ${pctText(cp.rate)}OFF`;
-  $('campDisc').textContent = '−' + yen(baseTotal - after);
+  $('campDisc').textContent = '−' + yen(eligibleBase() - after);
+}
+// この端末・今の大会の最近の会計（有効な明細があるものだけ・新しい順に6件）
+function recentSales() {
+  const groups = {};
+  S.lines.filter(l => l.eventId === S.settings.eventId && l.status === '有効').forEach(l => { (groups[l.saleId] = groups[l.saleId] || []).push(l); });
+  return Object.values(groups).sort((a, b) => b[0].soldAt.localeCompare(a[0].soldAt)).slice(0, 6);
+}
+// 明細の「割引前の単価」（v2.8から basePrice として保存。それより前の記録は逆算する）
+function baseOf(l) {
+  if (l.basePrice != null && l.basePrice !== '') return Number(l.basePrice);
+  if (!l.campaign) return l.price;
+  const r = (String(l.campaign).match(/(\d+)%/g) || []).reduce((a, x) => a + parseInt(x, 10) / 100, 0);
+  if (!(r > 0 && r < 1)) return l.price;
+  if (Math.floor(Math.round(l.planPrice * (1 - r) * 100) / 1000) * 10 === l.price) return l.planPrice;
+  return Math.round(l.price / (1 - r));
+}
+// 明細の備考のうち、スタッフが書いた部分（キャンペーンの文字を除く）
+function manualNoteOf(l) {
+  if (l.manualNote != null) return l.manualNote;
+  let n = String(l.note || '');
+  if (l.campaign) n = n.split(' / ').filter(x => x !== l.campaign).join(' / ');
+  return n;
+}
+const noDiscOf = l => { const it = S.master.items.find(i => i.eventId === l.eventId && i.barcode === l.barcode); return !!(it && it.noDisc); };
+function pickJoin(saleId) {
+  const g = S.lines.filter(l => l.saleId === saleId && l.status === '有効');
+  if (!g.length) return;
+  link = { saleId, at: g[0].soldAt, base: g.filter(l => !noDiscOf(l)).reduce((a, l) => a + baseOf(l) * l.qty, 0) };
+  joinOpen = false;
+  const cp = campaign();
+  if (cp && campBase() >= cp.min) { campaignOn = true; toast('前の会計と合わせて条件に届いたので、キャンペーンを適用しました', 3000); }
+  else toast('合算しましたが、まだ条件に届いていません', 3000);
+  renderCart();
+}
+function unJoin() {
+  link = null;
+  const cp = campaign();
+  if (campaignOn && cp && campBase() < cp.min) campaignOn = false;
+  renderCart();
 }
 
 // 予定価格から変えたのに備考が無い行（会計を止める）
-const needNote = c => c.price !== c.plan && !c.note.trim();
+const needNote = c => c.price !== c.plan && !String(c.note || '').trim();
 
 // 「最後に読んだ商品」カードをカートの中身に合わせる
 // ・その商品をカートから削除した → カードを消す（今回の会計に入っているように見えないように）
@@ -687,63 +868,151 @@ function syncHit() {
   if (!cart.some(c => c.barcode === lastHit.barcode)) { lastHit = null; $('hitBox').innerHTML = ''; return; }
   showHit(lastHit);
 }
+/* v2.8 レシート風の表示
+ *  ・いちばん上：合計金額と点数を大きく
+ *  ・その下：商品ごとに「商品名　小計」「@単価 × 数量　[−][＋][価格][✕]」
+ *  ・価格変更と理由は「価格」ボタンで開く画面で入れる（明細に入力欄を置かない
+ *    → 画面の書き直しで入力中の欄が消えて、キーボードが出なくなる不具合が起きない） */
 function renderCart() {
   syncHit();
   const box = $('cart');
   if (!cart.length) {
-    box.innerHTML = '<div class="sub">商品を読み取るとここに並びます。</div>';
-    $('cartFoot').classList.add('hide'); $('cartCount').textContent = ''; return;
+    redo = null; link = null; joinOpen = false;
+    box.innerHTML = '<div class="sub" style="padding:8px 0">商品を読み取るとここに並びます。</div>';
+    $('cartFoot').classList.add('hide'); $('sQty').textContent = '0'; $('sTotal').textContent = '¥0'; $('sSub').textContent = '';
+    $('redoBox').innerHTML = ''; updateCamCount(); return;
   }
-  box.innerHTML = cart.map(c => `<div class="cline">
-    <div class="row"><div class="grow"><div class="nm">${esc(c.name)}</div>
-      <div class="sub">${esc(c.code)} ／ 予定 ${yen(c.plan)}</div></div>
-      <button class="btn small danger" onclick="delLine('${c.key}')">削除</button></div>
-    <div class="grid">
-      <div><label>実際の販売単価</label>
-        <input class="${c.price !== c.plan ? 'changed' : ''}" inputmode="numeric" value="${c.price}"
-          onchange="setPrice('${c.key}',this.value)"></div>
-      <div><label>数量</label><div class="qty">
-        <button onclick="setQty('${c.key}',-1)">−</button><b>${c.qty}</b><button onclick="setQty('${c.key}',1)">＋</button></div></div>
-      <div style="text-align:right"><label>小計</label><b class="yen">${yen(effPrice(c) * c.qty)}</b>${c.noDisc ? '<div class="sub">割引対象外</div>' : (activeRate() ? `<div class="sub">割引後 単価${yen(effPrice(c))}</div>` : '')}</div>
-    </div>
-    <label style="font-size:12px;color:var(--sub);margin-top:6px;display:block">備考（値下げ・提供の理由）${needNote(c) ? '<b style="color:var(--red)">← 価格を変えたので必須</b>' : ''}</label>
-    <input class="${needNote(c) ? 'need' : ''}" value="${esc(c.note)}" placeholder="例：一部汚れありのため値下げ" onchange="setNote('${c.key}',this.value)">
-    <div class="chips">${NOTE_CHIPS.map((n, i) => `<button class="chip" onclick="chipNote('${c.key}',${i})">${esc(n.t)}</button>`).join('')}</div>
-  </div>`).join('');
+  const rate = activeRate();
+  box.innerHTML = cart.map(c => {
+    const ep = effPrice(c);
+    const changed = c.price !== c.plan;
+    return `<div class="rl">
+    <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(c.name)}</span><b class="yen">${yen(ep * c.qty)}</b></div>
+    <div class="rl2"><span class="sub">${esc(c.code)}<br>@${yen(ep)} × ${c.qty}${c.noDisc ? '（割引対象外）' : (rate && ep !== c.price ? `（割引前 @${yen(c.price)}）` : '')}</span>
+      <span class="rl-ctl"><button onclick="setQty('${c.key}',-1)" aria-label="1点減らす">−</button><b>${c.qty}</b><button onclick="setQty('${c.key}',1)" aria-label="1点増やす">＋</button>
+        <button class="pbtn" onclick="openPrice('${c.key}')">価格</button><button class="xbtn" onclick="delLine('${c.key}')" aria-label="削除">✕</button></span></div>
+    ${changed || c.note ? `<div class="rl-note">${changed ? `予定${yen(c.plan)}→${yen(c.price)}　` : ''}${esc(c.note)}</div>` : ''}
+    ${needNote(c) ? '<div class="rl-need">← 価格を変えたので理由が必要です（「価格」を押して選ぶ）</div>' : ''}
+  </div>`;
+  }).join('');
   const plan = cart.reduce((a, c) => a + c.plan * c.qty, 0);
   const base = cart.reduce((a, c) => a + c.price * c.qty, 0);   // 商品ごとの値引き後
-  $('sPlan').textContent = yen(plan);
-  $('sDisc').textContent = plan - base ? '−' + yen(plan - base) : '¥0';
-  renderCampaign(eligibleBase());
+  renderCampaign(campBase());
   renderDisc();
-  $('sTotal').textContent = yen(cartTotal());
-  $('cartCount').textContent = `${cart.reduce((a, c) => a + c.qty, 0)}点`;
+  const total = cartTotal();
+  const qty = cart.reduce((a, c) => a + c.qty, 0);
+  $('sQty').textContent = qty;
+  $('sTotal').textContent = yen(total);
+  $('sTotal2').textContent = yen(total);
+  const parts = [];
+  if (plan !== total) parts.push('予定価格 ' + yen(plan));
+  if (plan - base) parts.push('値引 −' + yen(plan - base));
+  if (base - total) parts.push('割引 −' + yen(base - total));
+  $('sSub').textContent = parts.join('　');
+  $('redoBox').innerHTML = redo ? `<div class="redoInfo">↩ <b>やり直し中</b>：${esc(redo.at.slice(5, 16))}の会計（${esc(redo.pay)} ${yen(redo.paid)}）の商品を戻しています。追加の商品を読み取ってから会計してください。「会計を確定する」を押すと前の会計は取消され、この会計に入れ直されます。</div>` : '';
   $('cartFoot').classList.remove('hide');
-  renderPay(); renderChange();
+  renderPay(); renderChange(); updateCamCount();
 }
 const byKey = k => cart.find(c => c.key === k);
-function setPrice(k, v) { const c = byKey(k); c.price = Math.max(0, num(v)); renderCart(); }
 function setQty(k, d) { const c = byKey(k); c.qty = Math.max(1, c.qty + d); renderCart(); }
-function setNote(k, v) { byKey(k).note = v.trim(); renderCart(); }
-function chipNote(k, i) {
-  const c = byKey(k), n = NOTE_CHIPS[i];
-  c.note = n.t; if (n.zero) c.price = 0;
-  renderCart();
-}
 function delLine(k) { cart = cart.filter(c => c.key !== k); renderCart(); }
-function clearCart() { cart = []; pay = ''; campaignOn = false; disc = { rate: 0, reason: '', other: '' }; $('discOther').value = ''; $('received').value = ''; $('hitBox').innerHTML = ''; $('checkoutErr').innerHTML = ''; renderCart(); focusScan(); }
+function clearCart() {
+  cart = []; pay = ''; campaignOn = false; disc = { rate: 0, reason: '', other: '' }; discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
+  $('discOther').value = ''; $('received').value = ''; $('hitBox').innerHTML = ''; $('checkoutErr').innerHTML = ''; renderCart(); focusScan();
+}
+
+/* ---------- 価格変更の画面（v2.8） ----------
+ * 数字はアプリ内のボタン（7 8 9 …）で入れる。スマホのキーボードに頼らないので「文字盤が出ない」ことがない。
+ * 予定価格より高い金額は打ち間違いの可能性が高いので、もう一度押してもらう（例：3,320 → 33,320 の打ち間違い）。 */
+let ps = null;   // { key, val, fresh, highOk }
+function openPrice(k) {
+  const c = byKey(k); if (!c) return;
+  ps = { key: k, val: String(c.price), fresh: true, highOk: false };
+  $('sheet').innerHTML = `
+    <div class="shHead"><div><b>${esc(c.name)}</b><div class="sub">${esc(c.code)}　予定価格 ${yen(c.plan)}${c.qty > 1 ? `　（${c.qty}点）` : ''}</div></div>
+      <button class="btn small" onclick="closeSheet()">✕ 閉じる</button></div>
+    <div class="sub" style="margin-top:8px">新しい販売単価（1点あたり・税込）</div>
+    <div class="psVal yen" id="psVal"></div>
+    <div class="psDiff sub" id="psDiff"></div>
+    <div class="keypad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '00', '0', '⌫'].map(x => `<button type="button" onclick="psKey('${x}')">${x}</button>`).join('')}</div>
+    <div class="row" style="margin-top:6px"><button class="btn small grow" onclick="psSet(${Number(c.plan) || 0})">予定価格に戻す</button><button class="btn small grow" onclick="psSet(0)">0から入れ直す</button></div>
+    <div class="sub" style="margin-top:12px">理由（価格を変えたら必須）</div>
+    <div class="chips" id="psChips">${NOTE_CHIPS.map((n, i) => `<button type="button" class="chip" data-t="${esc(n.t)}" onclick="psChip(${i})">${esc(n.t)}</button>`).join('')}</div>
+    <input id="psNote" class="psNote" value="${esc(c.note)}" placeholder="理由を自由に書く（例：一部汚れあり）" oninput="psRender()">
+    ${c.qty > 1 ? `<label class="psOnly"><input type="checkbox" id="psOnly"> この中の1点だけ変える（残り${c.qty - 1}点は今の価格のまま）</label>` : ''}
+    <div id="psErr"></div>
+    <button class="btn primary big" style="margin-top:10px" onclick="psOk()">この価格にする</button>`;
+  $('sheetBg').classList.remove('hide'); $('sheet').classList.remove('hide');
+  psRender();
+}
+function closeSheet() { ps = null; $('sheet').classList.add('hide'); $('sheetBg').classList.add('hide'); $('sheet').innerHTML = ''; }
+function psKey(x) {
+  if (!ps) return;
+  if (x === '⌫') ps.val = ps.fresh ? '0' : (ps.val.slice(0, -1) || '0');
+  else if (ps.fresh || ps.val === '0') ps.val = x === '00' ? '0' : x;
+  else if (ps.val.length < 7) ps.val += x;
+  ps.fresh = false; ps.highOk = false; psRender();
+}
+function psSet(v) { if (!ps) return; ps.val = String(v); ps.fresh = true; ps.highOk = false; psRender(); }
+function psChip(i) {
+  const n = NOTE_CHIPS[i]; $('psNote').value = n.t;
+  if (n.zero) { ps.val = '0'; ps.fresh = false; }
+  psRender();
+}
+function psRender() {
+  if (!ps) return;
+  const c = byKey(ps.key); if (!c) { closeSheet(); return; }
+  const v = num(ps.val);
+  $('psVal').textContent = yen(v);
+  $('psDiff').innerHTML = v === c.plan ? '予定価格のまま' : v < c.plan ? `予定価格より <b>−${yen(c.plan - v)}</b>` : `<b style="color:var(--red)">予定価格より +${yen(v - c.plan)}（高くなっています）</b>`;
+  const note = $('psNote').value.trim();
+  document.querySelectorAll('#psChips .chip').forEach(b => b.classList.toggle('on', b.dataset.t === note));
+  $('psErr').innerHTML = '';
+}
+function psOk() {
+  const c = byKey(ps.key); if (!c) { closeSheet(); return; }
+  const v = num(ps.val), note = $('psNote').value.trim();
+  if (v !== c.plan && !note) { $('psErr').innerHTML = '<div class="err">価格を変えたときは理由を選ぶか書いてください（例：汚れ・傷のため値下げ）。</div>'; return; }
+  if (v > c.plan && !ps.highOk) {
+    ps.highOk = true;
+    $('psErr').innerHTML = `<div class="err">予定価格（${yen(c.plan)}）より高い ${yen(v)} になっています。打ち間違いではありませんか？ 正しければもう一度「この価格にする」を押してください。</div>`;
+    return;
+  }
+  const only1 = $('psOnly') && $('psOnly').checked && c.qty > 1;
+  if (only1) {
+    // 1点だけ別の行に分ける（例：3点のうち1点だけ汚れ値下げ）
+    c.qty -= 1;
+    cart.splice(cart.indexOf(c) + 1, 0, Object.assign({}, c, { key: uid(), qty: 1, price: v, note }));
+  } else { c.price = v; c.note = note; }
+  closeSheet(); renderCart();
+}
 
 function setPay(p) { pay = p; renderPay(); renderChange(); }
 function renderPay() {
   $('payCash').classList.toggle('on', pay === '現金');
   $('payAir').classList.toggle('on', pay === 'エアペイ');
   $('cashBox').classList.toggle('hide', pay !== '現金');
+  $('redoGuide').innerHTML = redo ? `<div class="redoInfo">${redoGuide()}</div>` : '';
+  $('receivedLabel').textContent = amountDue() !== cartTotal() ? `お預かり金額（今回いただくのは差額 ${yen(Math.max(0, amountDue()))}）` : 'お預かり金額';
 }
 function cartTotal() { return cart.reduce((a, c) => a + effPrice(c) * c.qty, 0); }
-function setReceived(v) { $('received').value = v === 'just' ? cartTotal() : v; renderChange(); }
+// 今回お客様からいただく金額（やり直しで、前回も今回も現金なら差額だけ）
+function amountDue() { const t = cartTotal(); return redo && redo.pay === '現金' && pay === '現金' ? t - redo.paid : t; }
+// やり直しのときのお金の扱い（前回と今回の支払方法の組み合わせで変わる）
+function redoGuide() {
+  if (!redo) return '';
+  const t = cartTotal(), p = yen(redo.paid);
+  if (!pay) return `前回のお支払い：<b>${esc(redo.pay)} ${p}</b>。今回の支払方法を選ぶと、お金の受け渡しを案内します。`;
+  if (redo.pay === '現金' && pay === '現金') { const d = t - redo.paid; return d >= 0 ? `前回の現金 ${p} はそのまま。<b>差額 ${yen(d)} をいただきます。</b>` : `前回の現金 ${p} から <b>${yen(-d)} をお返しします。</b>`; }
+  if (redo.pay === '現金') return `前回の現金 <b>${p} をお返しして</b>、エアペイで <b>${yen(t)}</b> を決済してください。`;
+  if (pay === 'エアペイ') return `エアペイ端末で<b>前回の決済 ${p} を取消して</b>から、<b>${yen(t)}</b> で決済し直してください。`;
+  return `エアペイ端末で<b>前回の決済 ${p} を取消して</b>、現金で <b>${yen(t)}</b> をいただいてください。`;
+}
+function setReceived(v) { $('received').value = v === 'just' ? Math.max(0, amountDue()) : v; renderChange(); }
 function renderChange() {
-  const r = num($('received').value), t = cartTotal();
+  const r = num($('received').value), t = amountDue();
   const el = $('change');
+  if (t < 0) { el.textContent = `お客様へ ${yen(-t)} お返し`; el.style.color = 'var(--green)'; return; }
   if (!$('received').value) { el.textContent = '—'; el.style.color = ''; return; }
   el.textContent = r >= t ? yen(r - t) : `${yen(t - r)} 足りません`;
   el.style.color = r >= t ? 'var(--green)' : 'var(--red)';
@@ -755,21 +1024,33 @@ function checkout() {
   if (!curEvent()) errs.push('大会を選んでください。');
   if (!pay) errs.push('支払方法（現金／エアペイ）を選んでください。');
   if (disc.rate && !discReasonText()) errs.push('割引の理由を選んでください（インスタのフォローなど）。');
-  if (campaignOn && campaign() && eligibleBase() < campaign().min) errs.push(`キャンペーンの条件（割引対象外の商品を除いて${yen(campaign().min)}以上）に届いていません。キャンペーンを外してください。`);
-  if (cart.some(needNote)) errs.push('価格を変えた商品は、備考に理由を書いてください（黄色・赤枠の行）。');
+  if (campaignOn && campaign() && campBase() < campaign().min) errs.push(`キャンペーンの条件（割引対象外の商品を除いて${yen(campaign().min)}以上）に届いていません。キャンペーンを外してください。`);
+  if (cart.some(needNote)) errs.push('価格を変えた商品は、「価格」を押して理由を選んでください（赤い字の行）。');
   if (!S.settings.user) errs.push('「設定」で担当者名を入れてください。');
-  if (pay === '現金' && $('received').value && num($('received').value) < cartTotal()) errs.push('お預かり金額が足りません。');
+  if (pay === '現金' && $('received').value && amountDue() > 0 && num($('received').value) < amountDue()) errs.push('お預かり金額が足りません。');
   if (errs.length) { $('checkoutErr').innerHTML = `<div class="err">${errs.map(esc).join('<br>')}</div>`; return; }
 
   const ev = curEvent(), saleId = uid(), soldAt = nowStr();
   const cp = campaignOn ? campaign() : null;
+  // 販売履歴の「キャンペーン」列（Y列）に入る文字。シートの集計が読む形なので変えない
   const campText = [cp ? 'キャンペーン' + pctText(cp.rate) + 'OFF' : '', disc.rate ? '割引' + pctText(disc.rate) + 'OFF（' + discReasonText() + '）' : ''].filter(Boolean).join('＋');
+  // 合算・やり直しの記録は備考（K列）にだけ書く（あとで見て分かるように）
+  const joinText = cp && link && !redo ? `前の会計（${link.at.slice(11, 16)}・対象${yen(link.base)}）と合算でキャンペーン` : '';
+  const redoText = redo ? `やり直し（${redo.at.slice(5, 16)}の会計を取消して入れ直し）` : '';
   const mode = (S.settings.mode === 'offline' || netState !== 'online') ? 'オフライン' : 'オンライン';
+  // やり直し：前の会計を取消す（この会計と同時に。途中でやめた場合は前の会計はそのまま）
+  if (redo) {
+    S.lines.filter(l => l.saleId === redo.saleId && l.status === '有効')
+      .forEach(l => cancelLine(l.lineId, `やり直し：${soldAt.slice(5, 16)}の会計に入れ直し`));
+  }
   cart.forEach(c => {
     const line = {
       lineId: uid(), saleId, soldAt, eventId: ev.id, eventName: ev.name,
       barcode: c.barcode, code: c.code, name: c.name, qty: c.qty,
-      planPrice: c.plan, price: effPrice(c), note: [c.note, c.noDisc ? '' : campText].filter(Boolean).join(' / '), campaign: c.noDisc ? '' : campText, pay,
+      planPrice: c.plan, price: effPrice(c),
+      note: [c.note, c.noDisc ? '' : campText, c.noDisc ? '' : joinText, redoText].filter(Boolean).join(' / '),
+      campaign: c.noDisc ? '' : campText, pay,
+      basePrice: c.price, manualNote: c.note || '',   // v2.8：やり直し・合算で使う（シートには送られても無視される）
       user: S.settings.user, device: S.settings.device, mode,
       status: '有効', synced: false, cancelSynced: false
     };
@@ -777,9 +1058,9 @@ function checkout() {
     S.ops.push({ opId: uid(), type: 'sale', line: stripLine(line) });
   });
   save();   // ← ここでスマホに保存。電波が無くても記録は残る
-  const total = cartTotal();
+  const total = cartTotal(), wasRedo = !!redo, paid = pay;   // clearCart で消える前に覚えておく
   clearCart();
-  toast(`記録しました ${yen(total)}（${pay}）`);
+  toast(`記録しました ${yen(total)}（${paid}）${wasRedo ? '・前の会計は取消しました' : ''}`, wasRedo ? 3500 : 2500);
   renderAll();
   syncNow(false);
 }
@@ -951,35 +1232,49 @@ function toggleMode() { setMode(S.settings.mode === 'offline' ? 'auto' : 'offlin
  * ================================================================ */
 function renderHistory() {
   const lines = S.lines.filter(l => l.eventId === S.settings.eventId);
-  if (!lines.length) { $('histList').innerHTML = '<div class="sub">この大会の販売はまだありません。</div>'; return; }
+  // v2.8 検索：バーコード（品番・商品名の一部でもOK）を含む会計だけ出す
+  const q = normBarcode($('histQ').value).toLowerCase();
+  const hit = l => !!q && [l.barcode, l.code, l.name].some(v => String(v || '').toLowerCase().replace(/\s/g, '').includes(q));
+  if (!lines.length) { $('histHit').innerHTML = ''; $('histList').innerHTML = '<div class="sub">この大会の販売はまだありません。</div>'; return; }
   const groups = {};
   lines.forEach(l => { (groups[l.saleId] = groups[l.saleId] || []).push(l); });
-  const list = Object.values(groups).sort((a, b) => b[0].soldAt.localeCompare(a[0].soldAt));
+  let list = Object.values(groups).sort((a, b) => b[0].soldAt.localeCompare(a[0].soldAt));
+  if (q) {
+    list = list.filter(g => g.some(hit));
+    const item = findItem(q);
+    $('histHit').innerHTML = `<div class="${list.length ? 'warn' : 'err'}" style="margin:0">🔍 ${esc(item ? item.name : q)} を含む会計：<b>${list.length}件</b>${list.length ? '（黄色の行）' : '（この端末の記録にはありません。ほかのスマホで会計した可能性があります）'}
+      <button class="btn small" style="margin-left:6px" onclick="$('histQ').value='';renderHistory()">✕ 検索をやめる</button></div>`;
+  } else $('histHit').innerHTML = '';
   $('histList').innerHTML = list.map(g => {
     const valid = g.filter(l => l.status === '有効');
     const total = valid.reduce((a, l) => a + l.price * l.qty, 0);
     const pend = g.some(l => !l.synced || (l.status === '取消' && !l.cancelSynced));
+    const sid = g[0].saleId;
     return `<div class="sale">
       <div class="row"><b class="grow">${esc(g[0].soldAt.slice(5, 16))}　${yen(total)}</b>
         <span class="tag ${g[0].pay === '現金' ? 't-cash' : 't-air'}">${esc(g[0].pay)}</span>
         <span class="tag ${pend ? 't-wait' : 't-ok'}">${pend ? '未送信' : '送信済'}</span></div>
-      ${g.map(l => `<div class="lineitem ${l.status === '取消' ? 'cancel' : ''}">
+      ${g.map(l => `<div class="lineitem ${l.status === '取消' ? 'cancel' : ''} ${hit(l) ? 'hl' : ''}">
         <span class="grow">${esc(l.name)} ×${l.qty}${l.price !== l.planPrice ? `<br><span class="sub">予定${yen(l.planPrice)}→${yen(l.price)} ${esc(l.note)}</span>` : (l.note ? `<br><span class="sub">${esc(l.note)}</span>` : '')}</span>
         <span class="yen">${yen(l.price * l.qty)}</span>
         ${l.status === '有効' ? `<button class="btn small danger" onclick="askCancel('${l.lineId}')">取消</button>` : '<span class="sub">取消済</span>'}
       </div><div id="cx-${l.lineId}"></div>`).join('')}
+      ${valid.length ? `<div class="saleBtns">
+        <button class="btn small" onclick="startRedo('${sid}')">↩ やり直し（追加の商品と一緒に打ち直す）</button>
+        ${valid.length > 1 ? `<button class="btn small danger" onclick="askCancelSale('${sid}')">この会計をまとめて取消</button>` : ''}
+      </div><div id="cxs-${sid}"></div>` : ''}
     </div>`;
   }).join('');
 }
 // 取消は確認欄を出してから（押し間違い防止）
 function askCancel(id) {
-  $('cx-' + id).innerHTML = `<div class="warn">取消の理由：<input id="cr-${id}" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0" placeholder="例：読み取り間違い">
+  $('cx-' + id).innerHTML = `<div class="warn cxbox">取消の理由：<input id="cr-${id}" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0" placeholder="例：読み取り間違い">
     <button class="btn small danger" onclick="doCancel('${id}')">取消を確定</button>
     <button class="btn small" onclick="$('cx-${id}').innerHTML=''">やめる</button></div>`;
 }
-function doCancel(id) {
-  const l = S.lines.find(x => x.lineId === id); if (!l) return;
-  const reason = ($('cr-' + id).value || '').trim() || '理由未入力';
+// 明細1行を取消す（保存・画面の更新はしない。呼んだ側でまとめて行う）
+function cancelLine(id, reason) {
+  const l = S.lines.find(x => x.lineId === id); if (!l || l.status !== '有効') return false;
   if (!l.synced) {
     // まだシートに送っていない → 送信予定から外すだけ
     S.ops = S.ops.filter(op => !(op.type === 'sale' && op.line.lineId === id));
@@ -988,7 +1283,49 @@ function doCancel(id) {
     l.status = '取消';
     S.ops.push({ opId: uid(), type: 'cancel', lineId: id, reason });
   }
-  save(); toast('取消しました'); renderAll(); syncNow(false);
+  return true;
+}
+function doCancel(id) {
+  const reason = ($('cr-' + id).value || '').trim() || '理由未入力';
+  if (!cancelLine(id, reason)) return;
+  save(); toast('取消しました'); renderAll(); renderHistory(); syncNow(false);
+}
+// 会計をまとめて取消（v2.8）
+function askCancelSale(sid) {
+  $('cxs-' + sid).innerHTML = `<div class="warn cxbox">この会計の商品を<b>全部</b>取消します。理由：<input id="crs-${sid}" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0" placeholder="例：お客様のキャンセル">
+    <button class="btn small danger" onclick="doCancelSale('${sid}')">まとめて取消を確定</button>
+    <button class="btn small" onclick="$('cxs-${sid}').innerHTML=''">やめる</button></div>`;
+}
+function doCancelSale(sid) {
+  const reason = ($('crs-' + sid).value || '').trim() || '理由未入力';
+  let n = 0;
+  S.lines.filter(l => l.saleId === sid && l.status === '有効').forEach(l => { if (cancelLine(l.lineId, reason)) n++; });
+  if (!n) return;
+  save(); toast(`${n}行を取消しました`); renderAll(); renderHistory(); syncNow(false);
+}
+// やり直し（v2.8）：前の会計の商品をカートに戻す。前の会計は「会計を確定する」を押したときに取消す
+function startRedo(sid) {
+  if (cart.length) { toast('販売画面に会計中の商品があります。先に確定するか空にしてください', 3500); return; }
+  const ls = S.lines.filter(l => l.saleId === sid && l.status === '有効');
+  if (!ls.length || ls[0].eventId !== S.settings.eventId) return;
+  cart = ls.map(l => ({ key: uid(), barcode: l.barcode, code: l.code, name: l.name, plan: Number(l.planPrice), price: baseOf(l), qty: l.qty, note: manualNoteOf(l), noDisc: noDiscOf(l), from: sid }));
+  redo = { saleId: sid, paid: ls.reduce((a, l) => a + l.price * l.qty, 0), pay: ls[0].pay, at: ls[0].soldAt };
+  pay = ''; link = null; joinOpen = false; $('received').value = ''; $('checkoutErr').innerHTML = '';
+  // 前の会計の割引をそのまま戻す（キャンペーン・その場の割引）
+  const ct = ls.map(l => String(l.campaign || '')).join('＋');
+  campaignOn = ct.includes('キャンペーン') && !!campaign();
+  const m = ct.match(/割引(\d+)%OFF（(.+?)）/);
+  disc = { rate: 0, reason: '', other: '' }; $('discOther').value = '';
+  if (m) {
+    const r = parseInt(m[1], 10) / 100;
+    if (discRates().some(x => Math.abs(x - r) < 1e-9)) {
+      disc.rate = discRates().find(x => Math.abs(x - r) < 1e-9);
+      if (reasonsFor(disc.rate).includes(m[2])) disc.reason = m[2]; else { disc.reason = '__other'; disc.other = m[2]; $('discOther').value = m[2]; }
+    }
+  }
+  $('hitBox').innerHTML = ''; lastHit = null;
+  showTab('sale');
+  toast('前の会計をカートに戻しました。追加の商品を読み取ってください', 3500);
 }
 
 /* ================================================================
@@ -1268,12 +1605,16 @@ function renderSettingsInfo() {
   $('iErr').innerHTML = netError ? `<div class="err">${esc(netError)}</div>` : '';
   $('mAuto').classList.toggle('on', S.settings.mode !== 'offline');
   $('mOff').classList.toggle('on', S.settings.mode === 'offline');
+  $('sndOn').classList.toggle('on', S.settings.sound !== false);
+  $('sndOff').classList.toggle('on', S.settings.sound === false);
 }
+function setSound(on) { S.settings.sound = on; save(); renderSettingsInfo(); if (on) { unlockAudio(); beep('ok'); } }
 function renderAll() {
   renderEventPick();
   $('nameCard').classList.toggle('hide', !!S.settings.user || !S.settings.url);
   renderStatus(); renderHeader(); renderWarn(); renderCart();
-  if (!$('tab-history').classList.contains('hide')) renderHistory();
+  // 取消の理由を入力中は書き直さない（30秒ごとの自動送信で入力欄が消えないように）
+  if (!$('tab-history').classList.contains('hide') && !document.querySelector('#histList .cxbox')) renderHistory();
   if (!$('tab-settle').classList.contains('hide')) renderSettle();
   renderSettingsInfo();
   renderCampSettings();
@@ -1325,39 +1666,111 @@ function camDetected(raw) {
   if (cand.n < 2) return;                            // 2回続けて同じ番号になるまで待つ
   seen = { code, at: now };
   showSeen(code);
+  // 履歴の検索で開いたカメラ：読めたらすぐ検索してカメラを閉じる（シャッター不要）
+  if (camMode === 'history') { camMode = 'done'; histFound(code); return; }
+  if (camMode !== 'sale') return;
   if (waitShot) { const w = waitShot; waitShot = null; clearTimeout(w); addShot(code); }
 }
 function showSeen(code) {
   const box = $('camSeen'), item = findItem(code);
   box.className = 'camSeen ' + (item ? 'ok' : 'ng');
-  box.textContent = item ? '見えています：' + item.name + '（' + code + '）' : 'この大会の商品にありません（' + code + '）';
+  box.textContent = item ? '✓ 読めています：' + item.name + '　→ 📸を押すと追加' : 'この大会の商品にありません（' + code + '）';
+  setFrame(item ? 'ok' : 'ng');   // 枠の色：読めた＝緑、リストにない＝赤
+}
+// 読み取り枠の色（'' 白／'ok' 緑／'ng' 赤）
+function setFrame(k) { const f = document.querySelector('#reader .fbox'); if (f) f.className = 'fbox' + (k ? ' ' + k : ''); }
+
+/* ---- 読み取りの合図（v2.8 SJ東京の意見：読めたか分かりにくい・音がない） ----
+ *  ・音：スマホの中で「ピッ」「ブブー」を作って鳴らす（音のファイル不要・電波が無くても鳴る）
+ *  ・画面：映像の真ん中に大きく「✓ 追加しました」（緑）／「✕ …」（赤）を1秒ほど表示
+ *  ・振動：Androidは振動も（iPhoneはブラウザの制限で振動しない） */
+let audioCtx = null;
+function unlockAudio() {   // ボタンを押したときに呼ぶ（スマホは、画面を触った後でないと音を出せない決まりがある）
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (_) { /* 音が使えない端末でも、画面の表示で分かるので続ける */ }
+}
+function beep(kind) {
+  if (S.settings.sound === false) return;
+  try {
+    unlockAudio(); if (!audioCtx) return;
+    const t0 = audioCtx.currentTime + 0.01;
+    // [高さ(Hz), 開始(秒), 長さ(秒)]  ok＝レジの「ピッ」／ng＝低い「ブブー」
+    const tones = kind === 'ok' ? [[1900, 0, 0.11]] : [[300, 0, 0.16], [300, 0.22, 0.22]];
+    tones.forEach(([f, st, d]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = kind === 'ok' ? 'square' : 'sawtooth'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + st);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + st + 0.01);
+      g.gain.setValueAtTime(0.25, t0 + st + d - 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + st + d);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + st); o.stop(t0 + st + d + 0.02);
+    });
+  } catch (_) {}
+}
+function camFlash(ok, title, name, price) {
+  const el = $('camFlash'); if (!el) return;
+  el.className = 'camFlash ' + (ok ? 'ok' : 'ng');
+  el.innerHTML = `<div class="t">${esc(title)}</div>${name ? `<div class="n">${esc(name)}</div>` : ''}${price != null ? `<div class="p">${yen(price)}</div>` : ''}`;
+  void el.offsetWidth;   // アニメーションを最初からやり直すため
+  el.classList.add('show');
+}
+function feedback(ok) {
+  beep(ok ? 'ok' : 'ng');
+  if (navigator.vibrate) navigator.vibrate(ok ? 80 : [60, 60, 60]);
+}
+// 履歴の検索：カメラで読めたバーコードで会計を探す
+function histFound(code) {
+  feedback(true);
+  $('histQ').value = code;
+  stopCamera();   // 閉じると履歴が書き直され、検索結果が出る
+  const it = findItem(code);
+  toast('🔍 ' + (it ? it.name : code) + ' で探しました', 2500);
 }
 // 候補が古くなったら表示を戻す（バーコードが枠から外れたとき）
 setInterval(() => {
-  if (qr && seen && Date.now() - seen.at > 1500) { seen = null; $('camSeen').className = 'camSeen'; $('camSeen').textContent = 'バーコードを枠の中に入れてください'; }
+  if (qr && seen && Date.now() - seen.at > 1500) { seen = null; setFrame(''); $('camSeen').className = 'camSeen'; $('camSeen').textContent = camMode === 'sale' ? 'バーコードを枠の中に入れてください' : '探したい商品のバーコードを枠に入れてください'; }
 }, 500);
 function shutter() {
   if (!qr) return;
+  unlockAudio();
   // 直前（1秒以内）に確定した番号があればそれを追加
   if (seen && Date.now() - seen.at < 1000) { addShot(seen.code); return; }
   // まだ読めていなければ、2秒だけ待って読めたら追加
   $('shutterBtn').disabled = true; $('camSeen').className = 'camSeen'; $('camSeen').textContent = '読み取り中…バーコードを枠に入れてください';
   clearTimeout(waitShot);
-  waitShot = setTimeout(() => { waitShot = null; $('shutterBtn').disabled = false; $('camSeen').className = 'camSeen ng'; $('camSeen').textContent = '読み取れませんでした。近づけたり離したりして、もう一度押してください'; }, 2000);
+  waitShot = setTimeout(() => {
+    waitShot = null; $('shutterBtn').disabled = false; $('camSeen').className = 'camSeen ng'; $('camSeen').textContent = '読み取れませんでした。近づけたり離したりして、もう一度押してください';
+    feedback(false); camFlash(false, '✕ 読み取れませんでした', '近づけたり離したりして、もう一度📸', null);
+  }, 2000);
 }
 function addShot(code) {
   seen = null; cand = { code: '', n: 0, at: 0 };     // 1回押したら候補は使い切り（同じ商品は次の確定まで入らない）
-  if (navigator.vibrate) navigator.vibrate(80);
+  const before = cart.reduce((a, c) => a + c.qty, 0);
   onScan(code);
   // 連打で2点入らないよう、0.6秒はボタンを押せなくする
   const b = $('shutterBtn'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 600);
   const it = findItem(code);
-  $('camSeen').className = 'camSeen ok'; $('camSeen').textContent = '✓ 追加：' + (it ? it.name : code) + '　次の商品を枠に入れてください';
-  updateCamCount();
+  const added = cart.reduce((a, c) => a + c.qty, 0) > before;   // 本当にカートに入ったか（大会未選択・受付終了・リスト外は入らない）
+  setFrame('');
+  if (added) {
+    feedback(true);
+    lastAddedName = it.name;
+    camFlash(true, '✓ 追加しました', it.name, it.plan);
+    $('camSeen').className = 'camSeen ok'; $('camSeen').textContent = '✓ 追加：' + it.name + '　次の商品を枠に入れてください';
+    updateCamCount(true);
+  } else {
+    feedback(false);
+    camFlash(false, '✕ 追加できません', it ? '大会の選択・受付を確認してください' : 'この大会の商品にありません（' + code + '）', null);
+    $('camSeen').className = 'camSeen ng'; $('camSeen').textContent = '追加できませんでした（' + code + '）。閉じると詳しい理由が出ます';
+  }
 }
 async function stopCamera() {
   if (!qr) return;
   await qr.stop().catch(() => {}); qr = null; $('reader').innerHTML = ''; seen = null; clearTimeout(waitShot); waitShot = null;
+  camMode = 'sale'; $('camFlash').className = 'camFlash'; $('shutterBtn').classList.remove('hide');
   $('reader').classList.add('hide'); $('camPanel').classList.add('hide'); $('camBtn').textContent = '📷 カメラで読み取る';
   camFull(false);
   renderAll();
@@ -1369,14 +1782,27 @@ function camFull(on) {
   document.body.classList.toggle('camOn', on);
   if (on) updateCamCount(); else window.scrollTo(0, 0);
 }
-// 全画面の上に「今回の会計 ○点 ¥○」を出す（いくつ入れたか確認できるように）
-function updateCamCount() {
-  if (!$('camCount')) return;
-  const n = cart.reduce((a, c) => a + c.qty, 0), yen = cart.reduce((a, c) => a + effPrice(c) * c.qty, 0);
-  $('camCount').textContent = '今回の会計 ' + n + '点　¥' + yen.toLocaleString();
+/* 全画面の左上に「今回の会計の点数」を大きく、その横に金額と最後に追加した商品を出す（v2.8）
+   追加したときは点数の箱が緑に光って大きくなる（bump） */
+function updateCamCount(bump) {
+  if (!$('ccQty')) return;
+  const hist = camMode !== 'sale';
+  $('camCnt').classList.toggle('hide', hist);
+  $('camCloseBtn').textContent = hist ? '✕ 閉じる' : '✕ 閉じて会計へ';
+  if (hist) { $('camAmt').innerHTML = '🔍 履歴の検索<small>探したい商品のバーコードを映すと、自動で探します</small>'; return; }
+  const n = cart.reduce((a, c) => a + c.qty, 0);
+  $('ccQty').textContent = n;
+  $('camAmt').innerHTML = yen(cartTotal()) + `<small>${lastAddedName ? '最後に追加：' + esc(lastAddedName) : '今回の会計'}</small>`;
+  if (bump) { const el = $('camCnt'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 }
-async function toggleCamera() {
+/* カメラを開く。mode='sale'（販売：📸で1点追加）／'history'（履歴の検索：読めたら自動で検索） */
+let camMode = 'sale';
+function toggleCamera() { return openCamera('sale'); }
+async function openCamera(mode) {
   if (qr) { await stopCamera(); return; }
+  camMode = mode || 'sale';
+  unlockAudio();   // ボタンを押したこのタイミングで音を使えるようにしておく
+  $('shutterBtn').classList.toggle('hide', camMode !== 'sale');
   // まず高速方式。スマホが対応していないなど起動できないときだけ、従来方式で起動する（予備）
   if (await startFastCam()) return;
   toast('高速読み取りを起動できなかったため、従来の方式で起動します', 3000);
@@ -1389,7 +1815,8 @@ async function toggleCamera() {
   const opened = () => {
     $('camBtn').textContent = '⏹ カメラを止める';
     $('camPanel').classList.remove('hide'); $('shutterBtn').disabled = false;
-    $('camSeen').className = 'camSeen'; $('camSeen').textContent = 'バーコードを枠の中に入れてください';
+    $('camSeen').className = 'camSeen'; $('camSeen').textContent = camMode === 'sale' ? 'バーコードを枠の中に入れてください' : '探したい商品のバーコードを枠に入れてください';
+    updateCamCount();
   };
   try {
     await qr.start(
@@ -1480,7 +1907,8 @@ async function startFastCam() {
     sizeFastBox();
     $('camBtn').textContent = '⏹ カメラを止める';
     $('shutterBtn').disabled = false;
-    $('camSeen').className = 'camSeen'; $('camSeen').textContent = 'バーコードを枠の中に入れてください';
+    $('camSeen').className = 'camSeen'; $('camSeen').textContent = camMode === 'sale' ? 'バーコードを枠の中に入れてください' : '探したい商品のバーコードを枠に入れてください';
+    updateCamCount();
     fastLoop(d);
     return true;
   } catch (e) {
