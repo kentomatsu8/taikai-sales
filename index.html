@@ -722,9 +722,12 @@ let redo = null;        // { saleId, paid, pay, at }
 let lastAddedName = ''; // カメラの上に出す「最後に追加した商品」
 
 function discMenu() {
-  const m = S.master && Array.isArray(S.master.discounts) && S.master.discounts.length ? S.master.discounts : DEFAULT_DISC_MENU;
   // 割引メニューのG列に大会IDが入っている行は、その大会だけで出す（空欄なら全大会）
-  return m.filter(x => x && (x.rate > 0 || x.yen > 0 || x.reason) && (!x.eventId || x.eventId === S.settings.eventId));
+  const ok = x => x && (x.rate > 0 || x.yen > 0 || x.reason) && (!x.eventId || x.eventId === S.settings.eventId);
+  const m = (S.master && Array.isArray(S.master.discounts) ? S.master.discounts : []).filter(ok);
+  // この大会で使える行がシートに1つも無ければ、アプリの標準メニューを使う
+  // （例：全小大会専用の行だけに✓があっても、ほかの大会は今までどおり標準メニュー）
+  return m.length ? m : DEFAULT_DISC_MENU;
 }
 // 円引きのボタン（例：300円引き）。同じ金額は1つにまとめ、条件（○円以上）はメニューの値を使う
 function discYens() {
