@@ -416,12 +416,13 @@ button{touch-action:manipulation}
       <label class="field grow"><span>割引率（%）</span><input id="cfgCampRate" inputmode="numeric" placeholder="例：10"></label>
       <label class="field grow"><span>条件（○円以上）</span><input id="cfgCampMin" inputmode="numeric" placeholder="例：10000"></label>
     </div>
+    <label class="field"><span>円引き（段階式）にするときはこちら（条件金額→値引額。入れると上の割引率より優先）</span><input id="cfgCampTiers" placeholder="例：5000→500, 10000→1200"></label>
     <label class="field"><span>変更の理由（条件を変えるときは必須・やめるときは不要）</span><input id="cfgCampReason" placeholder="例：本部の指示で条件を8,000円に変更"></label>
     <div class="row" style="flex-wrap:wrap">
       <button class="btn primary" onclick="changeCampaign(false)">この内容に変更</button>
       <button class="btn danger" onclick="changeCampaign(true)">キャンペーンをやめる</button>
     </div>
-    <div class="sub" style="margin-top:6px">変更はこの大会の全スタッフに反映されます（電波が戻り次第。シートの「イベント」（大会一覧）K・L列が書き換わり、「設定変更履歴」に誰がいつ変えたか残ります）。</div>
+    <div class="sub" style="margin-top:6px">変更はこの大会の全スタッフに反映されます（電波が戻り次第。シートの「イベント」（大会一覧）K・L列（円引きはO列）が書き換わり、「設定変更履歴」に誰がいつ変えたか残ります）。</div>
   </div>
 
   <div class="card">
@@ -471,7 +472,7 @@ button{touch-action:manipulation}
     <button class="btn danger big" style="margin-top:8px" onclick="resetAll()">この端末のデータを全部消す</button>
     <div class="sub" style="margin-top:6px">未送信が残っているときは消せません。</div>
   </div>
-  <div class="sub" style="text-align:center">大会販売システム v2.8</div>
+  <div class="sub" style="text-align:center">大会販売システム v2.9</div>
 </section>
 </div>
 
@@ -704,7 +705,10 @@ let campaignOn = false;
 const DEFAULT_DISC_MENU = [
   { reason: 'インスタ（J・V）2アカウントフォロー', rate: 0.05 }
 ];
-let disc = { rate: 0, reason: '', other: '', custom: false };   // custom＝スタッフが自由に入れた割引率（12/3〜）
+let disc = { rate: 0, yen: 0, min: 0, reason: '', other: '', custom: false };   // custom＝スタッフが自由に入れた割引率（12/3〜）
+// yen＝円引きの割引（12/15〜 例：公式SNSフォローで300円引き）、min＝その円引きが使える条件（例：2,500円以上）
+const NO_DISC = () => ({ rate: 0, yen: 0, min: 0, reason: '', other: '', custom: false });
+const discOn = () => disc.rate > 0 || disc.yen > 0;   // その場の割引を選んでいるか（%でも円でも）
 let discOpen = false;   // その場の割引の欄を開いているか（v2.8：ふだんは閉じて会計をすっきり見せる）
 /* 追加購入の合算（v2.8 SJ東京の意見）：
  *   さっき買ったお客様が追加で買うとき、前の会計と合わせてキャンペーン条件（例：1万円以上）を判定する。
@@ -718,8 +722,25 @@ let redo = null;        // { saleId, paid, pay, at }
 let lastAddedName = ''; // カメラの上に出す「最後に追加した商品」
 
 function discMenu() {
-  const m = S.master && Array.isArray(S.master.discounts) && S.master.discounts.length ? S.master.discounts : DEFAULT_DISC_MENU;
-  return m.filter(x => x && (x.rate > 0 || x.reason));
+  // 割引メニューのG列に大会IDが入っている行は、その大会だけで出す（空欄なら全大会）
+  const ok = x => x && (x.rate > 0 || x.yen > 0 || x.reason) && (!x.eventId || x.eventId === S.settings.eventId);
+  const m = (S.master && Array.isArray(S.master.discounts) ? S.master.discounts : []).filter(ok);
+  // この大会で使える行がシートに1つも無ければ、アプリの標準メニューを使う
+  // （例：全小大会専用の行だけに✓があっても、ほかの大会は今までどおり標準メニュー）
+  return m.length ? m : DEFAULT_DISC_MENU;
+}
+// 円引きのボタン（例：300円引き）。同じ金額は1つにまとめ、条件（○円以上）はメニューの値を使う
+function discYens() {
+  const m = {};
+  discMenu().filter(x => x.yen > 0).forEach(x => { if (!(x.yen in m)) m[x.yen] = Number(x.min) || 0; });
+  return Object.keys(m).map(Number).sort((a, b) => a - b).map(y => ({ yen: y, min: m[y] }));
+}
+function setDiscYen(y) {
+  const o = discYens().find(x => x.yen === y);
+  const off = disc.yen === y;   // 同じボタンをもう一度押すと解除
+  disc = NO_DISC(); $('discOther').value = '';
+  if (!off && o) { disc.yen = o.yen; disc.min = o.min; }
+  renderCart();
 }
 function discRates() {   // 割引率のボタン（重複なし・小さい順）
   return [...new Set(discMenu().map(x => x.rate).filter(r => r > 0 && r < 1))].sort((a, b) => a - b);
@@ -727,23 +748,24 @@ function discRates() {   // 割引率のボタン（重複なし・小さい順�
 function discReasonText() { return disc.reason === '__other' ? disc.other.trim() : disc.reason; }
 function setDiscRate(r) {
   disc.rate = disc.rate === r && !disc.custom ? 0 : r;   // 同じボタンをもう一度押すと解除
-  disc.custom = false;
+  disc.custom = false; disc.yen = 0; disc.min = 0;
   disc.reason = ''; disc.other = ''; $('discOther').value = '';
   renderCart();
 }
 function setDiscReason(i) {
-  const list = reasonsFor(disc.rate);
+  const list = reasonsFor();
   disc.reason = i < 0 ? '__other' : list[i];
   if (i >= 0) { disc.other = ''; $('discOther').value = ''; }
   renderCart();
 }
 function setDiscOther(v) { disc.other = v; disc.reason = v.trim() ? '__other' : ''; renderDisc(); }
 function toggleDiscOpen() { discOpen = !discOpen; renderDisc(); }
-// 割引率に合う理由だけ出す（割引率が空欄の理由はどの率でも出す）
-function reasonsFor(rate) {
+// 割引率（または円引きの金額）に合う理由だけ出す（割引欄が空欄の理由はどれでも出す）
+function reasonsFor(rate = disc.rate) {
   // 自由に入れた割引率のときは、割引メニューの理由を全部出す（どの理由でも選べる）
   if (disc.custom) return [...new Set(discMenu().filter(x => x.reason).map(x => x.reason))];
-  return [...new Set(discMenu().filter(x => x.reason && (!(x.rate > 0) || Math.abs(x.rate - rate) < 1e-9)).map(x => x.reason))];
+  if (disc.yen > 0) return [...new Set(discMenu().filter(x => x.reason && ((!(x.rate > 0) && !(x.yen > 0)) || x.yen === disc.yen)).map(x => x.reason))];
+  return [...new Set(discMenu().filter(x => x.reason && ((!(x.rate > 0) && !(x.yen > 0)) || Math.abs(x.rate - rate) < 1e-9)).map(x => x.reason))];
 }
 /* 割引率を自由に入れる（12/3 kentoさん：出店者がその場で率を決められるように）
    数字ボタンの画面で 1〜50% を入れる。理由は今までどおり必須（販売履歴の集計で使うため）。 */
@@ -772,33 +794,45 @@ function rsOk() {
   if (!(v >= 1 && v <= 50)) { $('rsErr').innerHTML = '<div class="err">1〜50の数字を入れてください。</div>'; return; }
   const r = v / 100, preset = discRates().find(x => Math.abs(x - r) < 1e-9);
   disc.rate = preset || r; disc.custom = !preset;   // メニューにある率（例：5%）ならそのボタンと同じ扱い
+  disc.yen = 0; disc.min = 0;
   disc.reason = ''; disc.other = ''; $('discOther').value = '';
   closeSheet(); renderCart();
 }
 function renderDisc() {
-  const rates = discRates();
+  const rates = discRates(), yens = discYens();
   $('discBox').classList.remove('hide');   // 率の自由入力があるので、メニューが空でも出す
-  const open = discOpen || !!disc.rate;   // 割引を選んでいるときは開いたまま
-  $('discToggle').textContent = disc.rate
-    ? `🎟 その場の割引 ${pctText(disc.rate)}OFF${discReasonText() ? '（' + discReasonText() + '）' : '（理由を選んでください）'}`
+  const open = discOpen || discOn();   // 割引を選んでいるときは開いたまま
+  const what = disc.yen ? `${yen(disc.yen)}引き` : `${pctText(disc.rate)}OFF`;
+  $('discToggle').textContent = discOn()
+    ? `🎟 その場の割引 ${what}${discReasonText() ? '（' + discReasonText() + '）' : '（理由を選んでください）'}`
     : `🎟 その場の割引（インスタフォローなど） ${open ? '▲ 閉じる' : '▼ 使うときだけ開く'}`;
   $('discPanel').classList.toggle('hide', !open);
-  $('discRates').innerHTML = `<button class="${disc.rate ? '' : 'on'}" onclick="setDiscRate(0)">なし</button>` +
+  $('discRates').innerHTML = `<button class="${discOn() ? '' : 'on'}" onclick="setDiscRate(0)">なし</button>` +
     rates.map(r => `<button class="${disc.rate === r && !disc.custom ? 'on' : ''}" onclick="setDiscRate(${r})">${pctText(r)}OFF</button>`).join('') +
+    // 円引きのボタン（12/15〜 例：「300円引き」。条件があれば下に小さく「¥2,500以上」）
+    yens.map(o => `<button class="${disc.yen === o.yen ? 'on' : ''}" onclick="setDiscYen(${o.yen})">−${yen(o.yen)}${o.min ? `<br><small>${yen(o.min)}以上</small>` : ''}</button>`).join('') +
     `<button class="${disc.custom ? 'on' : ''}" onclick="openRate()">${disc.custom ? '✏️ ' + pctText(disc.rate) + 'OFF' : '✏️ 率を入れる'}</button>`;
-  $('discReasonBox').classList.toggle('hide', !disc.rate);
-  if (disc.rate) {
-    $('discReasons').innerHTML = reasonsFor(disc.rate).map((t, i) => `<button class="chip${disc.reason === t ? ' on' : ''}" onclick="setDiscReason(${i})">${esc(t)}</button>`).join('');
+  $('discReasonBox').classList.toggle('hide', !discOn());
+  if (discOn()) {
+    $('discReasons').innerHTML = reasonsFor().map((t, i) => `<button class="chip${disc.reason === t ? ' on' : ''}" onclick="setDiscReason(${i})">${esc(t)}</button>`).join('');
     $('discNeed').classList.toggle('hide', !!discReasonText());
   }
-  const base = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  const pr = pricing();
   const cp = campaignOn ? campaign() : null;
-  $('discRow').classList.toggle('hide', !disc.rate);
-  $('discLabel').textContent = !disc.rate ? '' : (cp ? `割引合計 ${pctText(activeRate())}OFF（キャンペーン${pctText(cp.rate)}＋割引${pctText(disc.rate)}）` :
-    `割引 ${pctText(disc.rate)}OFF`);
-  $('discAmt').textContent = '−' + yen(base - cartTotal());
+  $('discRow').classList.toggle('hide', !discOn());
+  if (disc.yen) {
+    // 円引き：条件（例：2,500円以上）に届いていなければ、あといくらかを出す
+    const short = (disc.min || 0) - campBase();
+    $('discLabel').innerHTML = short > 0 ? `割引 ${yen(disc.yen)}引き <b style="color:var(--red)">あと${yen(short)}で使えます</b>` : `割引 ${yen(disc.yen)}引き`;
+    $('discAmt').textContent = '−' + yen(pr.discYen);
+  } else if (disc.rate) {
+    // %の割引：%のキャンペーンと一緒のときは「割引合計」にまとめる
+    $('discLabel').textContent = cp && cp.rate ? `割引合計 ${pctText(activeRate())}OFF（キャンペーン${pctText(cp.rate)}＋割引${pctText(disc.rate)}）` :
+      `割引 ${pctText(disc.rate)}OFF`;
+    $('discAmt').textContent = '−' + yen(pr.pctCut);
+  } else { $('discLabel').textContent = ''; $('discAmt').textContent = ''; }
 }
-// いま会計にかかっている割引率（キャンペーン＋その場の割引の合計。例：5%＋5%＝10%）
+// いま会計にかかっている割引率（%のキャンペーン＋%のその場の割引の合計。例：5%＋5%＝10%）
 function activeRate() {
   const cp = campaign();
   return Math.round(((campaignOn && cp ? cp.rate : 0) + disc.rate) * 1000) / 1000;
@@ -807,18 +841,92 @@ function activeRate() {
 function eligibleBase() { return cart.filter(c => !c.noDisc).reduce((a, c) => a + c.price * c.qty, 0); }
 // 条件の判定に使う合計（v2.8：前の会計と合算しているときは、前の会計の分も足す）
 function campBase() { return eligibleBase() + (link && !redo ? link.base : 0); }
+/* キャンペーンの設定を読む
+ *   %のキャンペーン  → { rate: 0.05, min: 10000 }
+ *   円引き（段階式）  → { rate: 0, min: 5000（いちばん下の段階）, tiers: [{min:5000,off:500},{min:10000,off:1200}] }
+ *   （12/15〜 イベント（大会一覧）シートO列に「5000→500, 10000→1200」と書くと円引きになる。O列が優先） */
 function campaign() {
   const ev = curEvent();
   if (!ev) return null;
   // スタッフが変更してまだシートに届いていない設定があれば、そちらを使う
   const ov = (S.settings.campOverride || {})[ev.id];
-  if (ov) return ov.rate > 0 ? { rate: ov.rate, min: ov.min || 0 } : null;
-  return ev.campRate > 0 ? { rate: ev.campRate, min: ev.campMin || 0 } : null;
+  const src = ov || { rate: ev.campRate, min: ev.campMin, tiers: parseTiers(ev.campTiers) };
+  const tiers = Array.isArray(src.tiers) ? src.tiers : [];
+  if (tiers.length) return { rate: 0, min: tiers[0].min, tiers };
+  return src.rate > 0 ? { rate: src.rate, min: src.min || 0 } : null;
 }
+/* 「5000→500, 10000→1200」のような文字から段階を読み取る。
+ * 数字を前から2つずつ「条件金額・値引額」の組にする（→ : 、円以上 などの書き方の違いは気にしない）。
+ * 例：「5,000円以上500円引き／10,000円以上1,200円引き」もOK。読めないときは空（＝円引きなし）。 */
+function parseTiers(s) {
+  const t0 = String(s || '').replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
+    .replace(/(\d)[,，](?=\d{3})/g, '$1');   // 全角数字・3けた区切りのカンマをそろえる
+  const nums = (t0.match(/\d+/g) || []).map(Number);
+  if (!nums.length || nums.length % 2) return [];
+  const t = [];
+  for (let i = 0; i < nums.length; i += 2) {
+    if (!(nums[i + 1] > 0 && nums[i + 1] < nums[i])) return [];   // 値引額は条件金額より小さくないとおかしい
+    t.push({ min: nums[i], off: nums[i + 1] });
+  }
+  return t.sort((a, b) => a.min - b.min);
+}
+const tiersText = t => t.map(x => `${yen(x.min)}以上 ${yen(x.off)}引き`).join('／');
+// その合計で何円引きになるか（届いているいちばん上の段階）
+const tierOff = (base, t) => t.reduce((a, x) => base >= x.min ? Math.max(a, x.off) : a, 0);
+// 円引きキャンペーンで「今回の会計」から引く金額
+//   合算のときは、前の会計ですでに引いた分を差し引く（例：前の会計で500円引き済み → 合計で1,200円の段階なら今回は700円）
+function campYenNow() {
+  const cp = campaign();
+  if (!campaignOn || !cp || !cp.tiers) return 0;
+  return Math.max(0, tierOff(campBase(), cp.tiers) - (link && !redo ? (link.campYen || 0) : 0));
+}
+// その場の円引き（例：SNSフォロー300円）を今回引けるか（条件の判定はキャンペーンと同じ合計）
+function discYenNow() { return disc.yen > 0 && campBase() >= (disc.min || 0) ? disc.yen : 0; }
 function effPrice(c) {
   if (c.noDisc) return c.price;   // 割引対象外（シャトル・ソックスなど）は割引しない
   const r = activeRate();
   return r ? Math.floor(Math.round(c.price * (1 - r) * 100) / 1000) * 10 : c.price;
+}
+/* 会計の金額を決める（12/15〜）
+ *  1) %の割引をかける（今までどおり。10円未満切り捨て）
+ *  2) 円引き（キャンペーン＋その場の割引）の合計を、割引対象外以外の商品に金額の割合で割り振る
+ *  戻り値 parts[カートの行] ＝ [{ price: 1点の売値, qty: 点数 }]
+ *  （割り振りの端数で同じ商品でも売値が分かれることがある → そのときは販売履歴の行も分ける） */
+function pricing() {
+  const parts = {};
+  cart.forEach(c => { parts[c.key] = [{ price: effPrice(c), qty: c.qty }]; });
+  const campYen = campYenNow(), discYen = discYenNow();
+  const yenTotal = allocYen(cart.filter(c => !c.noDisc), campYen + discYen, parts);
+  // %の割引で下がった金額（キャンペーン%とその場の割引%の合計）
+  const pctCut = cart.filter(c => !c.noDisc).reduce((a, c) => a + (c.price - effPrice(c)) * c.qty, 0);
+  return { parts, campYen: Math.min(campYen, yenTotal), discYen: Math.max(0, yenTotal - campYen), yenTotal, pctCut };
+}
+/* 円引きの金額 D を商品に割り振る（例：ラケット10,000円＋Tシャツ2,000円で1,200円引き → 1,000円と200円）
+ *  ・1点ずつ「その商品の金額 ÷ 合計」の割合で、10円単位（切り捨て）で割り振る
+ *  ・割り切れずに残った分は、いちばん高い商品からまとめて引く（合計がぴったりDになるように）
+ *  ・売値がマイナスにならないようにする
+ *  戻り値：実際に引けた金額 */
+function allocYen(lines, D, parts) {
+  if (!(D > 0) || !lines.length) return 0;
+  const units = [];
+  lines.forEach(c => { const p = parts[c.key][0].price; for (let i = 0; i < c.qty; i++) units.push({ key: c.key, p, cut: 0 }); });
+  const S = units.reduce((a, u) => a + u.p, 0);
+  if (!(S > 0)) return 0;
+  D = Math.min(D, S);
+  units.forEach(u => { u.cut = Math.floor(D * u.p / S / 10) * 10; });
+  let R = D - units.reduce((a, u) => a + u.cut, 0);
+  const order = units.slice().sort((a, b) => b.p - a.p);   // 高い商品から
+  for (const u of order) {          // まず、いちばん高い商品にまとめて引く
+    const step = Math.min(R, u.p - u.cut);
+    u.cut += step; R -= step;
+    if (R <= 0) break;
+  }
+  lines.forEach(c => {
+    const m = {};
+    units.filter(u => u.key === c.key).forEach(u => { const pr = u.p - u.cut; m[pr] = (m[pr] || 0) + 1; });
+    parts[c.key] = Object.keys(m).map(Number).sort((a, b) => b - a).map(pr => ({ price: pr, qty: m[pr] }));
+  });
+  return D - R;
 }
 const pctText = r => Math.round(r * 100) + '%';
 function toggleCampaign() { campaignOn = !campaignOn; renderCart(); }
@@ -828,11 +936,25 @@ function renderCampaign(baseTotal) {
   if (!cp) { campaignOn = false; return; }
   const ok = baseTotal >= cp.min;
   const cond = cp.min ? yen(cp.min) + '以上で' : '';
-  $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${pctText(cp.rate)}OFF 適用中（押すと解除）` : `🎁 キャンペーン ${pctText(cp.rate)}OFF を適用する`;
+  const pr = pricing();
+  if (cp.tiers) {
+    // 円引き（段階式）のキャンペーン
+    $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${yen(pr.campYen)}引き 適用中（押すと解除）` : `🎁 キャンペーン（円引き）を適用する`;
+  } else {
+    $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${pctText(cp.rate)}OFF 適用中（押すと解除）` : `🎁 キャンペーン ${pctText(cp.rate)}OFF を適用する`;
+  }
   $('campBtn').className = 'btn big' + (campaignOn ? ' primary' : '');
   const ex = cart.some(c => c.noDisc) ? '・割引対象外の商品を除く' : '';
   const sumText = link && !redo ? `前の会計${yen(link.base)}＋今回${yen(eligibleBase())}＝${yen(baseTotal)}` : `合計${yen(baseTotal)}`;
-  $('campNote').innerHTML = `${cond}${pctText(cp.rate)}OFF（${sumText}${ex}）` + (ok ? ' <b style="color:var(--green)">← この会計は対象です</b>' : ` <b style="color:var(--red)">あと${yen(cp.min - baseTotal)}で対象</b>`);
+  if (cp.tiers) {
+    const cur = tierOff(baseTotal, cp.tiers), next = cp.tiers.find(x => x.min > baseTotal);
+    const done = link && !redo && link.campYen ? `（前の会計で${yen(link.campYen)}引き済み → 今回は${yen(Math.max(0, cur - link.campYen))}引き）` : '';
+    $('campNote').innerHTML = `${tiersText(cp.tiers)}（${sumText}${ex}）` +
+      (ok ? ` <b style="color:var(--green)">← ${yen(cur)}引きの対象です${done}</b>` : ` <b style="color:var(--red)">あと${yen(cp.min - baseTotal)}で対象</b>`) +
+      (ok && next ? `<br><b>あと${yen(next.min - baseTotal)}で${yen(next.off)}引き</b>` : '');
+  } else {
+    $('campNote').innerHTML = `${cond}${pctText(cp.rate)}OFF（${sumText}${ex}）` + (ok ? ' <b style="color:var(--green)">← この会計は対象です</b>' : ` <b style="color:var(--red)">あと${yen(cp.min - baseTotal)}で対象</b>`);
+  }
   // 追加購入の合算：条件に届いていないとき（または合算中）だけ出す。やり直し中は前の商品がカートに入っているので不要
   const jb = $('joinBox');
   if (redo || (!link && ok)) jb.innerHTML = '';
@@ -848,8 +970,15 @@ function renderCampaign(baseTotal) {
           <div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div></button>`;
       }).join('') : '<div class="sub" style="margin-top:6px">この端末の会計がまだありません（ほかのスマホで会計した場合は、そのスマホで操作してください）。</div>');
   }
+  if (cp.tiers) {
+    // 円引き：キャンペーンの値引額をそのまま出す（その場の割引は下の行に別に出る）
+    $('campRow').classList.toggle('hide', !campaignOn);
+    $('campLabel').textContent = `キャンペーン ${yen(pr.campYen)}引き`;
+    $('campDisc').textContent = '−' + yen(pr.campYen);
+    return;
+  }
   const after = cart.filter(c => !c.noDisc).reduce((a, c) => a + effPrice(c) * c.qty, 0);
-  $('campRow').classList.toggle('hide', !campaignOn || !!disc.rate);   // 両方のときは下の「割引合計」にまとめて表示
+  $('campRow').classList.toggle('hide', !campaignOn || !!disc.rate);   // %どうしのときは下の「割引合計」にまとめて表示
   $('campLabel').textContent = `キャンペーン ${pctText(cp.rate)}OFF`;
   $('campDisc').textContent = '−' + yen(eligibleBase() - after);
 }
@@ -879,10 +1008,12 @@ const noDiscOf = l => { const it = S.master.items.find(i => i.eventId === l.even
 function pickJoin(saleId) {
   const g = S.lines.filter(l => l.saleId === saleId && l.status === '有効');
   if (!g.length) return;
-  link = { saleId, at: g[0].soldAt, base: g.filter(l => !noDiscOf(l)).reduce((a, l) => a + baseOf(l) * l.qty, 0) };
+  // campYen＝前の会計で円引きキャンペーンとして引いた金額（販売履歴の「キャンペーン1200円引き」の文字から読む）
+  const cm = g.map(l => String(l.campaign || '')).join('＋').match(/キャンペーン(\d+)円引き/);
+  link = { saleId, at: g[0].soldAt, base: g.filter(l => !noDiscOf(l)).reduce((a, l) => a + baseOf(l) * l.qty, 0), campYen: cm ? Number(cm[1]) : 0 };
   joinOpen = false;
   const cp = campaign();
-  if (cp && campBase() >= cp.min) { campaignOn = true; toast('前の会計と合わせて条件に届いたので、キャンペーンを適用しました', 3000); }
+  if (cp && campBase() >= cp.min && (!cp.tiers || tierOff(campBase(), cp.tiers) > link.campYen)) { campaignOn = true; toast('前の会計と合わせて条件に届いたので、キャンペーンを適用しました', 3000); }
   else toast('合算しましたが、まだ条件に届いていません', 3000);
   renderCart();
 }
@@ -918,13 +1049,15 @@ function renderCart() {
     $('cartFoot').classList.add('hide'); $('sQty').textContent = '0'; $('sTotal').textContent = '¥0'; $('sSub').textContent = '';
     $('redoBox').innerHTML = ''; updateCamCount(); return;
   }
-  const rate = activeRate();
+  const pr = pricing();
   box.innerHTML = cart.map(c => {
-    const ep = effPrice(c);
+    const ps = pr.parts[c.key];   // 円引きの割り振りで売値が2つに分かれることがある（例：@8,990×1／@9,000×1）
+    const lt = ps.reduce((a, x) => a + x.price * x.qty, 0);
+    const disced = ps.some(x => x.price !== c.price);
     const changed = c.price !== c.plan;
     return `<div class="rl">
-    <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(rlTitle(c))}</span><b class="yen">${yen(ep * c.qty)}</b></div>
-    <div class="rl2"><span class="sub">${esc(rlSub(c))}<br>@${yen(ep)} × ${c.qty}${c.noDisc ? '（割引対象外）' : (rate && ep !== c.price ? `（割引前 @${yen(c.price)}）` : '')}</span>
+    <div class="rl1"><span class="rl-nm">${c.from ? '<span class="rl-tag">前の会計</span>' : ''}${esc(rlTitle(c))}</span><b class="yen">${yen(lt)}</b></div>
+    <div class="rl2"><span class="sub">${esc(rlSub(c))}<br>${ps.map(x => `@${yen(x.price)} × ${x.qty}`).join('／')}${c.noDisc ? '（割引対象外）' : (disced ? `（割引前 @${yen(c.price)}）` : '')}</span>
       <span class="rl-ctl"><button onclick="setQty('${c.key}',-1)" aria-label="1点減らす">−</button><b>${c.qty}</b><button onclick="setQty('${c.key}',1)" aria-label="1点増やす">＋</button>
         <button class="pbtn" onclick="openPrice('${c.key}')">✏️値段<br>変更</button><button class="xbtn" onclick="delLine('${c.key}')">取り<br>消し</button></span></div>
     ${changed || c.note ? `<div class="rl-note">${changed ? `予定${yen(c.plan)}→${yen(c.price)}　` : ''}${esc(c.note)}</div>` : ''}
@@ -958,7 +1091,7 @@ const byKey = k => cart.find(c => c.key === k);
 function setQty(k, d) { const c = byKey(k); c.qty = Math.max(1, c.qty + d); renderCart(); }
 function delLine(k) { cart = cart.filter(c => c.key !== k); renderCart(); }
 function clearCart() {
-  cart = []; pay = ''; campaignOn = false; disc = { rate: 0, reason: '', other: '', custom: false }; discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
+  cart = []; pay = ''; campaignOn = false; disc = NO_DISC(); discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
   $('discOther').value = ''; $('received').value = ''; $('hitBox').innerHTML = ''; $('checkoutErr').innerHTML = ''; renderCart(); focusScan();
 }
 
@@ -1036,7 +1169,7 @@ function renderPay() {
   $('redoGuide').innerHTML = redo ? `<div class="redoInfo">${redoGuide()}</div>` : '';
   $('receivedLabel').textContent = amountDue() !== cartTotal() ? `お預かり金額（今回いただくのは差額 ${yen(Math.max(0, amountDue()))}）` : 'お預かり金額';
 }
-function cartTotal() { return cart.reduce((a, c) => a + effPrice(c) * c.qty, 0); }
+function cartTotal() { const ps = pricing().parts; return cart.reduce((a, c) => a + ps[c.key].reduce((b, x) => b + x.price * x.qty, 0), 0); }
 // 今回お客様からいただく金額（やり直しで、前回も今回も現金なら差額だけ）
 function amountDue() { const t = cartTotal(); return redo && redo.pay === '現金' && pay === '現金' ? t - redo.paid : t; }
 // やり直しのときのお金の扱い（前回と今回の支払方法の組み合わせで変わる）
@@ -1064,7 +1197,9 @@ function checkout() {
   const errs = [];
   if (!curEvent()) errs.push('大会を選んでください。');
   if (!pay) errs.push('支払方法（現金／エアペイ）を選んでください。');
-  if (disc.rate && !discReasonText()) errs.push('割引の理由を選んでください（インスタのフォローなど）。');
+  if (discOn() && !discReasonText()) errs.push('割引の理由を選んでください（インスタのフォローなど）。');
+  if (disc.yen && campBase() < (disc.min || 0)) errs.push(`その場の割引（${yen(disc.yen)}引き）は${yen(disc.min)}以上（割引対象外の商品を除く）で使えます。届いていないので「なし」にしてください。`);
+  if (campaignOn && campaign() && campaign().tiers && campBase() >= campaign().min && !campYenNow()) errs.push('前の会計ですでに同じ段階のキャンペーン値引きをしています。今回の値引きはないので、キャンペーンを外してください。');
   if (campaignOn && campaign() && campBase() < campaign().min) errs.push(`キャンペーンの条件（割引対象外の商品を除いて${yen(campaign().min)}以上）に届いていません。キャンペーンを外してください。`);
   if (cart.some(needNote)) errs.push('価格を変えた商品は、「値段変更」を押して理由を選んでください（赤い字の行）。');
   if (!S.settings.user) errs.push('「設定」で担当者名を入れてください。');
@@ -1073,8 +1208,12 @@ function checkout() {
 
   const ev = curEvent(), saleId = uid(), soldAt = nowStr();
   const cp = campaignOn ? campaign() : null;
+  const pr = pricing();
   // 販売履歴の「キャンペーン」列（Y列）に入る文字。シートの集計が読む形なので変えない
-  const campText = [cp ? 'キャンペーン' + pctText(cp.rate) + 'OFF' : '', disc.rate ? '割引' + pctText(disc.rate) + 'OFF（' + discReasonText() + '）' : ''].filter(Boolean).join('＋');
+  //   %：「キャンペーン5%OFF」「割引5%OFF（理由）」　円引き（12/15〜）：「キャンペーン1200円引き」「割引300円引き（理由）」
+  const cpText = !cp ? '' : cp.tiers ? (pr.campYen ? 'キャンペーン' + pr.campYen + '円引き' : '') : 'キャンペーン' + pctText(cp.rate) + 'OFF';
+  const dText = disc.yen ? '割引' + disc.yen + '円引き（' + discReasonText() + '）' : disc.rate ? '割引' + pctText(disc.rate) + 'OFF（' + discReasonText() + '）' : '';
+  const campText = [cpText, dText].filter(Boolean).join('＋');
   // 合算・やり直しの記録は備考（K列）にだけ書く（あとで見て分かるように）
   const joinText = cp && link && !redo ? `前の会計（${link.at.slice(11, 16)}・対象${yen(link.base)}）と合算でキャンペーン` : '';
   const redoText = redo ? `やり直し（${redo.at.slice(5, 16)}の会計を取消して入れ直し）` : '';
@@ -1084,11 +1223,12 @@ function checkout() {
     S.lines.filter(l => l.saleId === redo.saleId && l.status === '有効')
       .forEach(l => cancelLine(l.lineId, `やり直し：${soldAt.slice(5, 16)}の会計に入れ直し`));
   }
-  cart.forEach(c => {
+  // 1つの商品でも、円引きの割り振りで売値が分かれたときは販売履歴の行を分ける
+  cart.forEach(c => pr.parts[c.key].forEach(part => {
     const line = {
       lineId: uid(), saleId, soldAt, eventId: ev.id, eventName: ev.name,
-      barcode: c.barcode, code: c.code, name: c.name, qty: c.qty,
-      planPrice: c.plan, price: effPrice(c),
+      barcode: c.barcode, code: c.code, name: c.name, qty: part.qty,
+      planPrice: c.plan, price: part.price,
       note: [c.note, c.noDisc ? '' : campText, c.noDisc ? '' : joinText, redoText].filter(Boolean).join(' / '),
       campaign: c.noDisc ? '' : campText, pay,
       basePrice: c.price, manualNote: c.note || '',   // v2.8：やり直し・合算で使う（シートには送られても無視される）
@@ -1097,7 +1237,7 @@ function checkout() {
     };
     S.lines.push(line);
     S.ops.push({ opId: uid(), type: 'sale', line: stripLine(line) });
-  });
+  }));
   save();   // ← ここでスマホに保存。電波が無くても記録は残る
   const total = cartTotal(), wasRedo = !!redo, paid = pay;   // clearCart で消える前に覚えておく
   clearCart();
@@ -1355,9 +1495,14 @@ function startRedo(sid) {
   // 前の会計の割引をそのまま戻す（キャンペーン・その場の割引）
   const ct = ls.map(l => String(l.campaign || '')).join('＋');
   campaignOn = ct.includes('キャンペーン') && !!campaign();
-  const m = ct.match(/割引(\d+)%OFF（(.+?)）/);
-  disc = { rate: 0, reason: '', other: '', custom: false }; $('discOther').value = '';
-  if (m) {
+  const m = ct.match(/割引(\d+)%OFF（(.+?)）/), my = ct.match(/割引(\d+)円引き（(.+?)）/);
+  disc = NO_DISC(); $('discOther').value = '';
+  if (my) {
+    // 円引きのその場の割引（例：割引300円引き（公式SNSフォロー））を戻す
+    const y = parseInt(my[1], 10), o = discYens().find(x => x.yen === y);
+    disc.yen = y; disc.min = o ? o.min : 0;
+    if (reasonsFor().includes(my[2])) disc.reason = my[2]; else { disc.reason = '__other'; disc.other = my[2]; $('discOther').value = my[2]; }
+  } else if (m) {
     const r = parseInt(m[1], 10) / 100;
     if (r > 0 && r <= 0.5) {
       const preset = discRates().find(x => Math.abs(x - r) < 1e-9);
@@ -1573,23 +1718,30 @@ function renderCampSettings() {
   const ev = curEvent(), cp = campaign();
   const ov = ev && (S.settings.campOverride || {})[ev.id];
   $('campNow').innerHTML = !ev ? '大会を選んでください' :
-    `${esc(ev.name)}：今の設定は <b>${cp ? (cp.min ? yen(cp.min) + '以上で' : '') + pctText(cp.rate) + 'OFF' : 'キャンペーンなし'}</b>${ov ? '（この端末で変更・シートへ未送信）' : ''}`;
+    `${esc(ev.name)}：今の設定は <b>${!cp ? 'キャンペーンなし' : cp.tiers ? tiersText(cp.tiers) : (cp.min ? yen(cp.min) + '以上で' : '') + pctText(cp.rate) + 'OFF'}</b>${ov ? '（この端末で変更・シートへ未送信）' : ''}`;
 }
 function changeCampaign(stop) {
   const ev = curEvent(); if (!ev) { toast('大会を選んでください'); return; }
   // 理由は「条件を変えるとき」だけ必須。やめるときは不要（kentoさん指定 11/17）
   const reason = $('cfgCampReason').value.trim() || (stop ? 'キャンペーン終了' : '');
   if (!reason) { toast('変更の理由を入れてください'); return; }
-  let rate = 0, min = 0;
-  if (!stop) {
+  let rate = 0, min = 0, tiers = [];
+  const tt = $('cfgCampTiers').value.trim();
+  if (!stop && tt) {
+    // 円引き（段階式）：例「5000→500, 10000→1200」
+    tiers = parseTiers(tt);
+    if (!tiers.length) { toast('円引きは「5000→500, 10000→1200」のように、条件金額→値引額の組で入れてください'); return; }
+  } else if (!stop) {
     rate = num($('cfgCampRate').value) / 100; min = num($('cfgCampMin').value);
     if (!(rate > 0 && rate < 1)) { toast('割引率は1〜99の数字で入れてください'); return; }
   }
+  // シートO列に書く文字（例：5000→500, 10000→1200）。空ならO列は消える
+  const tiersStr = tiers.map(x => x.min + '→' + x.off).join(', ');
   S.settings.campOverride = S.settings.campOverride || {};
-  S.settings.campOverride[ev.id] = { rate, min };
-  S.ops.push({ opId: uid(), type: 'campaign', eventId: ev.id, rate, min, reason, user: S.settings.user, device: S.settings.device, at: nowStr() });
-  save(); $('cfgCampReason').value = '';
-  toast(stop ? 'キャンペーンをやめました' : `${min ? yen(min) + '以上で' : ''}${pctText(rate)}OFF に変更しました`);
+  S.settings.campOverride[ev.id] = { rate, min, tiers };
+  S.ops.push({ opId: uid(), type: 'campaign', eventId: ev.id, rate, min, tiers: tiersStr, reason, user: S.settings.user, device: S.settings.device, at: nowStr() });
+  save(); $('cfgCampReason').value = ''; $('cfgCampTiers').value = '';
+  toast(stop ? 'キャンペーンをやめました' : tiers.length ? `${tiersText(tiers)} に変更しました` : `${min ? yen(min) + '以上で' : ''}${pctText(rate)}OFF に変更しました`);
   renderAll(); syncNow(false);
 }
 function saveName() {
