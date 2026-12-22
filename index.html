@@ -146,6 +146,9 @@ body.camOn{overflow:hidden}
 /* ============ v2.8 共通：ボタンの連打でズームしないように ============ */
 button{touch-action:manipulation}
 
+/* v2.9.1 キャンペーンボタンの2行表示：言葉の途中で改行しない */
+#campBtn .nw { white-space: nowrap; }
+#campBtn .sm { font-size: .85em; }
 /* ============ v2.8 レシート風の会計 ============ */
 .rcpt-head{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px}
 .rh-row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
@@ -472,7 +475,7 @@ button{touch-action:manipulation}
     <button class="btn danger big" style="margin-top:8px" onclick="resetAll()">この端末のデータを全部消す</button>
     <div class="sub" style="margin-top:6px">未送信が残っているときは消せません。</div>
   </div>
-  <div class="sub" style="text-align:center">大会販売システム v2.9</div>
+  <div class="sub" style="text-align:center">大会販売システム v2.9.1</div>
 </section>
 </div>
 
@@ -929,7 +932,26 @@ function allocYen(lines, D, parts) {
   return D - R;
 }
 const pctText = r => Math.round(r * 100) + '%';
-function toggleCampaign() { campaignOn = !campaignOn; renderCart(); }
+function toggleCampaign() {
+  campaignOn = !campaignOn;
+  campManualOff = !campaignOn;   // スタッフが手で外した → この会計では自動で戻さない（もう一度押せば適用）
+  renderCart();
+}
+/* 円引きキャンペーンの自動適用（12/22 kentoさん：全小大会）
+ *   条件（例：割引対象外を除いて5,000円以上）に届いたら自動でキャンペーンをかける。
+ *   商品を減らして条件を下回ったら自動で外す。金額が1万円をまたげば値引額（500円→1,200円）も自動で変わる。
+ *   スタッフがボタンで外したときは、その会計の間は勝手に戻さない（会計を確定・やめると元に戻る）。
+ *   ※%のキャンペーン（例：1万円以上5%OFF）は今までどおりボタンで適用（変えていない）。 */
+let campManualOff = false;
+function autoCampaign() {
+  const cp = campaign();
+  if (!cp || !cp.tiers) return;   // %のキャンペーンは対象外
+  const base = campBase();
+  // 合算のときは、前の会計で引いた分より多く引ける段階に届いたときだけ（例：前500円引き済み→1万円で今回700円）
+  const ok = base >= cp.min && tierOff(base, cp.tiers) > (link && !redo ? (link.campYen || 0) : 0);
+  if (!ok) campaignOn = false;
+  else if (!campManualOff) campaignOn = true;
+}
 function renderCampaign(baseTotal) {
   const cp = campaign();
   $('campBox').classList.toggle('hide', !cp);
@@ -939,7 +961,10 @@ function renderCampaign(baseTotal) {
   const pr = pricing();
   if (cp.tiers) {
     // 円引き（段階式）のキャンペーン
-    $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${yen(pr.campYen)}引き 適用中（押すと解除）` : `🎁 キャンペーン（円引き）を適用する`;
+    // 2行に分けて、言葉の途中で改行されないようにする（12/22 kentoさん：見やすく）
+    const L = (a, b) => `<span class="nw">${a}</span><br><span class="nw sm">${b}</span>`;
+    $('campBtn').innerHTML = campaignOn ? L('✅ キャンペーン適用中', `${yen(pr.campYen)}引き（押すと外す）`) :
+      campManualOff && ok ? L('⏸ キャンペーンを外しています', '押すと適用') : L('🎁 キャンペーン（円引き）', '条件に届くと自動で適用');
   } else {
     $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${pctText(cp.rate)}OFF 適用中（押すと解除）` : `🎁 キャンペーン ${pctText(cp.rate)}OFF を適用する`;
   }
@@ -1049,6 +1074,7 @@ function renderCart() {
     $('cartFoot').classList.add('hide'); $('sQty').textContent = '0'; $('sTotal').textContent = '¥0'; $('sSub').textContent = '';
     $('redoBox').innerHTML = ''; updateCamCount(); return;
   }
+  autoCampaign();   // 円引きキャンペーン：金額に合わせて自動でかける・外す
   const pr = pricing();
   box.innerHTML = cart.map(c => {
     const ps = pr.parts[c.key];   // 円引きの割り振りで売値が2つに分かれることがある（例：@8,990×1／@9,000×1）
@@ -1091,7 +1117,7 @@ const byKey = k => cart.find(c => c.key === k);
 function setQty(k, d) { const c = byKey(k); c.qty = Math.max(1, c.qty + d); renderCart(); }
 function delLine(k) { cart = cart.filter(c => c.key !== k); renderCart(); }
 function clearCart() {
-  cart = []; pay = ''; campaignOn = false; disc = NO_DISC(); discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
+  cart = []; pay = ''; campaignOn = false; campManualOff = false; disc = NO_DISC(); discOpen = false; link = null; joinOpen = false; redo = null; lastAddedName = '';
   $('discOther').value = ''; $('received').value = ''; $('hitBox').innerHTML = ''; $('checkoutErr').innerHTML = ''; renderCart(); focusScan();
 }
 
@@ -1495,6 +1521,8 @@ function startRedo(sid) {
   // 前の会計の割引をそのまま戻す（キャンペーン・その場の割引）
   const ct = ls.map(l => String(l.campaign || '')).join('＋');
   campaignOn = ct.includes('キャンペーン') && !!campaign();
+  // 円引きキャンペーン：前の会計で条件に届いていたのに外していた場合は、やり直しでも勝手にかけない
+  { const cp = campaign(); campManualOff = !!(cp && cp.tiers && !campaignOn && cart.filter(c => !c.noDisc).reduce((a, c) => a + c.price * c.qty, 0) >= cp.min); }
   const m = ct.match(/割引(\d+)%OFF（(.+?)）/), my = ct.match(/割引(\d+)円引き（(.+?)）/);
   disc = NO_DISC(); $('discOther').value = '';
   if (my) {
