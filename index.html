@@ -146,6 +146,9 @@ body.camOn{overflow:hidden}
 /* ============ v2.8 共通：ボタンの連打でズームしないように ============ */
 button{touch-action:manipulation}
 
+/* v2.9.1 キャンペーンボタンの2行表示：言葉の途中で改行しない */
+#campBtn .nw { white-space: nowrap; }
+#campBtn .sm { font-size: .85em; }
 /* ============ v2.8 レシート風の会計 ============ */
 .rcpt-head{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px}
 .rh-row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
@@ -958,8 +961,10 @@ function renderCampaign(baseTotal) {
   const pr = pricing();
   if (cp.tiers) {
     // 円引き（段階式）のキャンペーン
-    $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${yen(pr.campYen)}引き 自動で適用中（押すと外す）` :
-      campManualOff && ok ? `🎁 キャンペーンを外しています（押すと適用）` : `🎁 キャンペーン（円引き）条件に届くと自動で適用`;
+    // 2行に分けて、言葉の途中で改行されないようにする（12/22 kentoさん：見やすく）
+    const L = (a, b) => `<span class="nw">${a}</span><br><span class="nw sm">${b}</span>`;
+    $('campBtn').innerHTML = campaignOn ? L('✅ キャンペーン適用中', `${yen(pr.campYen)}引き（押すと外す）`) :
+      campManualOff && ok ? L('⏸ キャンペーンを外しています', '押すと適用') : L('🎁 キャンペーン（円引き）', '条件に届くと自動で適用');
   } else {
     $('campBtn').textContent = campaignOn ? `✅ キャンペーン ${pctText(cp.rate)}OFF 適用中（押すと解除）` : `🎁 キャンペーン ${pctText(cp.rate)}OFF を適用する`;
   }
